@@ -7,15 +7,17 @@ import { StyleSheet, View, Text, Pressable } from 'react-native';
 import { Image } from 'expo-image';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { AppProvider } from '@/src/context/app-context';
+import { AppProvider, useApp } from '@/src/context/app-context';
 import { colors } from '@/src/theme/tokens';
 
 function FloatingTara() {
   const pathname = usePathname();
   const [showTaraMenu, setShowTaraMenu] = useState(false);
+  const { isChatbotVisible } = useApp();
 
-  // Hide on chatbot page
-  if (!pathname || pathname.includes('/chatbot')) {
+  // Hide on chatbot page, auth pages, or if hidden via scroll
+  const hiddenPaths = ['/chatbot', '/welcome', '/login', '/profile-setup', '/search'];
+  if (!pathname || hiddenPaths.some(p => pathname.includes(p)) || !isChatbotVisible) {
     return null;
   }
 
@@ -23,8 +25,8 @@ function FloatingTara() {
     <>
       {/* Dismiss backdrop when popup menu is open */}
       {showTaraMenu && (
-        <Pressable 
-          style={[StyleSheet.absoluteFillObject, { zIndex: 998 }]} 
+        <Pressable
+          style={[StyleSheet.absoluteFillObject, { zIndex: 998 }]}
           onPress={() => setShowTaraMenu(false)}
         />
       )}
@@ -33,7 +35,7 @@ function FloatingTara() {
       {showTaraMenu && (
         <View style={styles.taraPopupContainer}>
           <View style={styles.taraPopupHeader}>
-            <Text style={styles.taraPopupTitle}>Hi Nikshitha 👋</Text>
+            <Text style={styles.taraPopupTitle}>Hi 👋</Text>
           </View>
           <Pressable style={styles.taraPopupItem} onPress={() => { setShowTaraMenu(false); router.push({ pathname: '/(chatbot)/chatbot', params: { initialPrompt: 'Plan a Trip' } }); }}>
             <Text style={styles.taraPopupItemText}>✈️  Plan a Trip</Text>
@@ -61,9 +63,6 @@ function FloatingTara() {
       <Pressable onPress={() => setShowTaraMenu(!showTaraMenu)} style={styles.floatingTaraBtn}>
         <View style={styles.floatingTaraInner}>
           <Image source={require('@/assets/images/tara-avatar.png')} style={styles.floatingTaraAvatar} />
-          <View style={styles.floatingTaraLabel}>
-            <Text style={styles.floatingTaraText}>Tara AI ✨</Text>
-          </View>
         </View>
       </Pressable>
     </>

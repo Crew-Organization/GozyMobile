@@ -43,6 +43,7 @@ export default function ChatbotScreen() {
   const [messages, setMessages] = useState<ChatBotMessage[]>([]);
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [typingMessage, setTypingMessage] = useState('Assistant is typing...');
   
   // Action Modals State
   const [activeActionModal, setActiveActionModal] = useState<'success' | 'voice' | 'scan' | 'nearby' | null>(null);
@@ -136,6 +137,15 @@ export default function ChatbotScreen() {
     setMessages((prev) => [...prev, userMsg]);
     setInputText('');
     setIsTyping(true);
+    setTypingMessage('Analyzing your request...');
+
+    setTimeout(() => {
+      setTypingMessage('Searching best options...');
+    }, 800);
+
+    setTimeout(() => {
+      setTypingMessage('Fetching details...');
+    }, 1800);
 
     setTimeout(() => {
       const lower = text.toLowerCase();
@@ -227,7 +237,8 @@ export default function ChatbotScreen() {
 
       setMessages((prev) => [...prev, assistantMsg]);
       setIsTyping(false);
-    }, 1000);
+      setTypingMessage('Assistant is typing...');
+    }, 2800);
   };
 
   // Action: Book / Buy items from chat card
@@ -291,7 +302,7 @@ export default function ChatbotScreen() {
             <View style={styles.activeDot} />
           </View>
           <View>
-            <Text style={styles.headerTitle}>Tara AI</Text>
+            <Text style={styles.headerTitle}>AI Assistant</Text>
             <Text style={styles.headerStatus}>online assistant</Text>
           </View>
         </View>
@@ -313,7 +324,7 @@ export default function ChatbotScreen() {
           contentContainerStyle={styles.welcomeScroll}
         >
           {/* Welcome Info */}
-          <Text style={styles.welcomeTitle}>Hi, I'm Tara 👋</Text>
+          <Text style={styles.welcomeTitle}>Hi, I'm your AI Assistant 👋</Text>
           <Text style={styles.welcomeSubtitle}>
             Your AI assistant for{'\n'}
             <Text style={styles.welcomeHighlight}>Travel • Food • Shopping • Movies • Finance • Life</Text>
@@ -321,19 +332,19 @@ export default function ChatbotScreen() {
 
           {/* Large Hero Card */}
           <LinearGradient
-            colors={['#1e3a8a', '#1e40af']}
+            colors={['#FFFFFF', '#FFFFFF']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.heroCard}
           >
-            <Text style={styles.heroTitle}>Tara AI</Text>
+            <Text style={styles.heroTitle}>AI Assistant</Text>
             <Text style={styles.heroSubtitle}>What can I help with today?</Text>
             
             <Pressable 
               style={styles.heroSearch}
               onPress={() => handleSendPrompt('Plan a Goa trip for 4 people under ₹25,000')}
             >
-              <MaterialCommunityIcons name="magnify" size={20} color="#94A3B8" />
+              <MaterialCommunityIcons name="magnify" size={20} color="#64748B" />
               <Text style={styles.heroSearchText}>Try "Plan a Goa trip..."</Text>
             </Pressable>
 
@@ -640,7 +651,7 @@ export default function ChatbotScreen() {
               </View>
               <View style={styles.typingBubble}>
                 <ActivityIndicator size="small" color="#0EA5E9" />
-                <Text style={styles.typingText}>Tara is typing...</Text>
+                <Text style={styles.typingText}>{typingMessage}</Text>
               </View>
             </View>
           )}
@@ -655,7 +666,7 @@ export default function ChatbotScreen() {
           </Pressable>
 
           <TextInput
-            placeholder="Search Anything or Ask Tara..."
+            placeholder="Search Anything or Ask Assistant..."
             placeholderTextColor="#98A2B3"
             value={inputText}
             onChangeText={setInputText}
@@ -718,7 +729,7 @@ export default function ChatbotScreen() {
           {activeActionModal === 'voice' && (
             <View style={styles.voiceModalCard}>
               <Text style={styles.voiceTitle}>Listening...</Text>
-              <Text style={styles.voiceSub}>Ask Tara anything in Gozy</Text>
+              <Text style={styles.voiceSub}>Ask anything in Gozy</Text>
               
               <View style={styles.waveformContainer}>
                 {voiceWaveforms.map((w, idx) => (
@@ -913,25 +924,25 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontSize: 22,
     fontWeight: '900',
-    color: '#FFFFFF',
+    color: '#1E293B',
     marginBottom: 4,
   },
   heroSubtitle: {
     fontSize: 14,
-    color: '#93C5FD',
+    color: '#64748B',
     marginBottom: 16,
   },
   heroSearch: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#F1F5F9',
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginBottom: 20,
   },
   heroSearchText: {
-    color: '#E2E8F0',
+    color: '#64748B',
     fontSize: 13,
     marginLeft: 8,
   },
@@ -953,7 +964,7 @@ const styles = StyleSheet.create({
     ...shadow.sm,
   },
   shortcutText: {
-    color: '#FFFFFF',
+    color: '#475569',
     fontSize: 11,
     fontWeight: '700',
   },

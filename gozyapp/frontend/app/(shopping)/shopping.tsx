@@ -15,7 +15,9 @@ import {
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { FontAwesome5, Ionicons, MaterialCommunityIcons, MaterialIcons, Feather } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useHideChatbotOnScroll } from '@/src/hooks/useHideChatbotOnScroll';
 
 import { ScreenShell } from '@/src/components/screen-shell';
 import { useApp } from '@/src/context/app-context';
@@ -361,6 +363,9 @@ function getImageSource(source: any) {
 }
 
 export default function ShoppingScreen() {
+  const insets = useSafeAreaInsets();
+  const handleScroll = useHideChatbotOnScroll();
+
   // ============================================================
   // App data and shopping store state
   // ============================================================
@@ -960,7 +965,7 @@ export default function ShoppingScreen() {
         <View style={[StyleSheet.absoluteFill, { backgroundColor: '#FFFFFF' }]} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.screen} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.screen} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
 
       {/* Delivery address selector */}
       <Pressable onPress={() => setAddressModalVisible(true)} style={styles.deliveryRow}>

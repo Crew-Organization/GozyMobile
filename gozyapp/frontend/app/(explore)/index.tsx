@@ -363,11 +363,13 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '@/src/context/app-context';
 import { useSuperAppStore } from '@/src/store/super-app-store';
+import { useHideChatbotOnScroll } from '@/src/hooks/useHideChatbotOnScroll';
 
 export default function SuperAppDashboard() {
   const insets = useSafeAreaInsets();
-  const { session, products, events, walletBalance } = useApp();
+  const { session, products, events, walletBalance, setIsChatbotVisible } = useApp();
   const { setSelectedProduct } = useSuperAppStore();
+  const handleScroll = useHideChatbotOnScroll();
   const [isExpanded, setIsExpanded] = useState(true);
   const [activeFilter, setActiveFilter] = useState('Trending');
   const [showAllOffers, setShowAllOffers] = useState(false);
@@ -406,7 +408,12 @@ export default function SuperAppDashboard() {
 
   return (
     <View style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScrollView 
+        showsVerticalScrollIndicator={false} 
+        contentContainerStyle={styles.scrollContent}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+      >
 
         {/* â”€â”€ HEADER â”€â”€ */}
         <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 16 }]}>
@@ -452,7 +459,7 @@ export default function SuperAppDashboard() {
           </View>
         </View>
 
-        {/* â”€â”€ GRID â”€â”€ */}
+        {/* ————— GRID ————— */}
         <View style={styles.mainGridCard}>
           <View style={styles.unifiedGrid}>
             {visibleModules.map((item) => (
@@ -474,10 +481,10 @@ export default function SuperAppDashboard() {
           </Pressable>
         </View>
 
-        {/* â”€â”€ TARA AI HERO CARD â”€â”€ */}
+        {/* ————— TARA AI HERO CARD ————— */}
         <Pressable onPress={() => router.push('/(chatbot)/chatbot')} style={styles.taraHeroCard}>
           <LinearGradient
-            colors={['#1e3a8a', '#1e40af']}
+            colors={['#FFFFFF', '#FFFFFF']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.taraHeroGradient}
@@ -491,14 +498,14 @@ export default function SuperAppDashboard() {
                 <View style={styles.taraHeroActiveDot} />
               </View>
               <View>
-                <Text style={styles.taraHeroName}>Tara AI</Text>
+                <Text style={styles.taraHeroName}>AI Assistant</Text>
                 <Text style={styles.taraHeroStatus}>Your Action-Enabled Assistant</Text>
               </View>
             </View>
             <Text style={styles.taraHeroPrompt}>What can I help with today?</Text>
             
             <View style={styles.taraHeroSearch}>
-              <MaterialCommunityIcons name="magnify" size={16} color="#94A3B8" />
+              <MaterialCommunityIcons name="magnify" size={16} color="#64748B" />
               <Text style={styles.taraHeroSearchText}>Plan Goa trip, order biryani, search earbuds...</Text>
             </View>
 
@@ -1392,30 +1399,30 @@ const styles = StyleSheet.create({
   taraHeroName: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: '#1E293B',
   },
   taraHeroStatus: {
     fontSize: 10,
-    color: '#93C5FD',
+    color: '#64748B',
     fontWeight: '600',
   },
   taraHeroPrompt: {
     fontSize: 18,
     fontWeight: '900',
-    color: '#FFFFFF',
+    color: '#0F172A',
     marginBottom: 12,
   },
   taraHeroSearch: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    backgroundColor: '#F1F5F9',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginBottom: 16,
   },
   taraHeroSearchText: {
-    color: '#E2E8F0',
+    color: '#64748B',
     fontSize: 11,
     marginLeft: 6,
     flex: 1,
@@ -1431,7 +1438,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   taraHeroShortcutText: {
-    color: '#E2E8F0',
+    color: '#475569',
     fontSize: 11,
     fontWeight: '700',
   },

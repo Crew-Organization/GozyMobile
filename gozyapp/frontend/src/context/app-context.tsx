@@ -87,6 +87,8 @@ type AppContextValue = {
   askAssistant: (prompt: string) => Promise<void>;
   logout: () => void;
   setWalletBalance: (value: number | ((prev: number) => number)) => void;
+  isChatbotVisible: boolean;
+  setIsChatbotVisible: (visible: boolean) => void;
 };
 
 const initialDashboard = mockBootstrap.dashboard;
@@ -138,6 +140,7 @@ export function AppProvider({ children }: PropsWithChildren) {
   const [isHydrating, setIsHydrating] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [onboarded, setOnboarded] = useState(false);
+  const [isChatbotVisible, setIsChatbotVisible] = useState(true);
   const [otpRequestedFor, setOtpRequestedFor] = useState<string | null>(null);
   const [otpChannel, setOtpChannel] = useState<AuthChannel | null>(null);
   const [feed, setFeed] = useState<Experience[]>(mockBootstrap.feed);
@@ -589,6 +592,8 @@ export function AppProvider({ children }: PropsWithChildren) {
     markConversationRead,
     askAssistant,
     logout,
+    isChatbotVisible,
+    setIsChatbotVisible,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

@@ -1,4 +1,3 @@
-﻿
 
 
 import { useState, useRef } from "react";
@@ -7,6 +6,7 @@ import { router } from "expo-router";
 import { Image } from "expo-image";
 import { MaterialCommunityIcons, MaterialIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHideChatbotOnScroll } from "@/src/hooks/useHideChatbotOnScroll";
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 
@@ -169,7 +169,7 @@ function RestaurantScreen({ restaurant, onBack, onNavigateToCheckout }: { restau
 
           <View style={styles.promoVoucherBanner}>
             <View style={{ flex: 1, paddingRight: 6 }}>
-              <Text style={styles.promoEyebrow}>SPECIAL OFFER FOR YOU ðŸŽ</Text>
+              <Text style={styles.promoEyebrow}>SPECIAL OFFER FOR YOU ðŸŽ </Text>
               <Text style={styles.promoBodyText}>Get FREE JioSaavn Pro for 30 days & enjoy ad-free music</Text>
               <Text style={styles.promoFooterText}>Claim voucher after order is placed</Text>
             </View>
@@ -227,7 +227,7 @@ function RestaurantScreen({ restaurant, onBack, onNavigateToCheckout }: { restau
                     <View style={[styles.vegOuterBorder, { borderColor: item.isVeg ? "#16A34A" : "#EF4444" }]}>
                       <View style={[styles.vegInnerDot, { backgroundColor: item.isVeg ? "#16A34A" : "#EF4444" }]} />
                     </View>
-                    {item.isSpicy && <Text style={{ fontSize: 13 }}>ðŸŒ¶ï¸</Text>}
+                    {item.isSpicy && <Text style={{ fontSize: 13 }}>ðŸŒ¶ï¸ </Text>}
                   </View>
                   <Text style={styles.menuItemTitleNameText}>{item.name}</Text>
                   
@@ -356,6 +356,7 @@ function RestaurantScreen({ restaurant, onBack, onNavigateToCheckout }: { restau
     MAIN APP ROUTING HUB DASHBOARD 
 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 export default function FoodDeliveryApp() {
+  const handleScroll = useHideChatbotOnScroll();
   const [currentScreen, setCurrentScreen] = useState<"home" | "campaign" | "cuisines" | "checkout">("home");
   const [showAddressModal, setShowAddressModal] = useState(false);
 
@@ -606,7 +607,7 @@ export default function FoodDeliveryApp() {
 
   return (
     <View style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent} onScroll={handleScroll} scrollEventThrottle={16}>
         
         {/* Top Header Block Panel */}
         <View style={styles.headerBlock}>

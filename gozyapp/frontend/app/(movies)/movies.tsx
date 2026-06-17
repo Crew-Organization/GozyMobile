@@ -6,6 +6,7 @@ import {
 import { router } from "expo-router";
 import { Image } from "expo-image";
 import { MaterialCommunityIcons, Ionicons, FontAwesome6 } from "@expo/vector-icons";
+import { useHideChatbotOnScroll } from '@/src/hooks/useHideChatbotOnScroll';
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -1376,6 +1377,7 @@ function ConfirmationScreen({ movie, theater, show, seats, total, onDone }: {
    MAIN APP — SCREEN ROUTER
 ═══════════════════════════════════════════════════════════ */
 export default function MoviesApp() {
+  const handleScroll = useHideChatbotOnScroll();
   const [currentScreen, setCurrentScreen] = useState<
     'home' | 'city' | 'detail' | 'theater' | 'seats' | 'summary' | 'contact' | 'confirmBooking' | 'payment' | 'upiApps' | 'confirmation' | 'filters'
   >('home');
@@ -1596,7 +1598,7 @@ export default function MoviesApp() {
           />
         </View>
 
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.homeContent}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.homeContent} onScroll={handleScroll} scrollEventThrottle={16}>
           {/* ── Banner Carousel ── */}
           <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} contentContainerStyle={s.bannerCarousel}>
             {/* Banner 1 */}

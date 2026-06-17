@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -18,6 +18,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '@/src/context/app-context';
+import { useHideChatbotOnScroll } from '@/src/hooks/useHideChatbotOnScroll';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -274,6 +275,7 @@ const parseBudget = (budgetStr: string): number => {
 export default function ExploreScreen() {
   const insets = useSafeAreaInsets();
   const { products, events, walletBalance, addMoney } = useApp();
+  const handleScroll = useHideChatbotOnScroll();
 
   // â”€â”€ POPUPS & MODALS VISIBILITY STATES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [searchModalVisible, setSearchModalVisible] = useState(false);
@@ -699,7 +701,7 @@ export default function ExploreScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent} onScroll={handleScroll} scrollEventThrottle={16}>
         
         {/* â”€â”€ 1. HEADER â”€â”€ */}
         <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 12 }]}>
