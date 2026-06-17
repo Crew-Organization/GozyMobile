@@ -1126,32 +1126,6 @@ export default function GozySocialHub() {
         createdAt: new Date(),
         views: 680000,
       },
-      {
-        id: 'r10',
-        creatorId: 'creator-10',
-        creator: {
-          id: 'creator-10',
-          name: 'Tara AI',
-          username: '@tara_gozy_ai',
-          avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=taraai',
-          verified: true,
-          isFollowing: true,
-          followerCount: 3200000,
-        },
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-library/sample/ForBiggerMeltdowns.mp4',
-        thumbnail: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&q=80',
-        caption: '✨ Swipe left to book → Swipe right to explore details! Gozy makes every reel actionable. Ask Tara anything. #gozy #tara #ai',
-        hashtags: ['gozy', 'tara', 'ai'],
-        category: 'Entertainment',
-        duration: 15,
-        likeCount: 1200000,
-        commentCount: 85000,
-        shareCount: 120000,
-        isLiked: true,
-        isBookmarked: true,
-        createdAt: new Date(),
-        views: 12000000,
-      },
     ];
 
     setForYouReels(mockReelsData);
@@ -1339,21 +1313,7 @@ export default function GozySocialHub() {
             ))}
           </ScrollView>
 
-          {/* AI Creation Tools Banner */}
-          <View style={styles.aiBannerContainer}>
-            <View style={styles.aiBanner}>
-              <View style={styles.aiBannerTextCol}>
-                <Text style={styles.aiBannerTitle}>Gozy AI Creative Tools ⚡️</Text>
-                <Text style={styles.aiBannerSub}>Generate stunning visual art instantly with Tara AI.</Text>
-                <Pressable style={styles.aiBannerBtn} onPress={() => showToast('Redirecting to Tara AI creator...')}>
-                  <Text style={styles.aiBannerBtnText}>Try free creation</Text>
-                </Pressable>
-              </View>
-              <View style={styles.aiBannerImageCol}>
-                <Image source={{ uri: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&q=80' }} style={styles.aiBannerCard} />
-              </View>
-            </View>
-          </View>
+
 
           {/* Feed Posts */}
           {feedPosts.map((post, postIdx) => (

@@ -378,7 +378,7 @@ type GozyConversation = {
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
 const CONVERSATIONS: GozyConversation[] = [
-  { id: 'tara-ai', name: 'Tara – Gozy AI', initials: 'TA', avatarColor: '#6366F1', lastMessage: '✈️ Your flight HYD→DEL is confirmed for Apr 11', time: '12:19 PM', unread: 3, isPinned: true, module: 'flight' },
+
   { id: 'goa-trip', name: 'Goa Trip 2026 🏖️', initials: 'GT', avatarColor: '#0EA5E9', lastMessage: 'Priya: Hotel check-in is at 3 PM guys!', time: '11:47 AM', unread: 12, isGroup: true, module: 'hotel' },
   { id: 'arjun', name: 'Arjun Mehta', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=arjun', lastMessage: 'Ok sounds good 👍', time: '10:39 AM', unread: 0, isOnline: true },
   { id: 'rahul', name: 'Rahul Sharma', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=rahul', lastMessage: '🎤 Voice message', time: '10:17 AM', unread: 0, messageType: 'voice' },
@@ -453,7 +453,7 @@ export default function GozyChatHub() {
       <View style={styles.header}>
         {chatTab === 'Chats' ? (
           <>
-            <Text style={styles.brandName}>Gozy</Text>
+            <Text style={styles.brandName}></Text>
             <View style={styles.headerRight}>
               <Pressable style={styles.hIcon}><MaterialCommunityIcons name="currency-inr" size={22} color="#111" /></Pressable>
               <Pressable style={styles.hIcon}><MaterialCommunityIcons name="camera-outline" size={22} color="#111" /></Pressable>
@@ -518,8 +518,7 @@ export default function GozyChatHub() {
             onSettings={() => setShowSettings(true)}
             onNewList={() => setShowNewList(true)}
             onPress={(id, conv) => {
-              if (id === 'tara-ai') router.push('/(chat)/assistant');
-              else router.push({
+              router.push({
                 pathname: '/(chat)/[conversationId]',
                 params: {
                   conversationId: id,
@@ -600,8 +599,8 @@ function ChatsTab({ onSettings, onNewList, onPress }: { onSettings: () => void; 
 
   const placeholder =
     filter === 'Unread' ? 'Search unread chats' :
-    filter === 'Favorites' ? 'Search favorite chats' :
-    filter === 'Groups' ? 'Search group chats' : 'Ask Tara or Search';
+      filter === 'Favorites' ? 'Search favorite chats' :
+        filter === 'Groups' ? 'Search group chats' : 'Search';
 
   return (
     <View style={{ flex: 1 }}>
@@ -648,7 +647,7 @@ function ChatsTab({ onSettings, onNewList, onPress }: { onSettings: () => void; 
       />
 
       {/* FAB */}
-      <Pressable style={styles.fab} onPress={() => router.push('/(chat)/assistant')}>
+      <Pressable style={styles.fab} onPress={() => Alert.alert('New Chat', 'Start a new conversation')}>
         <MaterialCommunityIcons name="plus" size={26} color="#fff" />
       </Pressable>
 

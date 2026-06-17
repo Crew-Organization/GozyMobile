@@ -55,8 +55,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="explore"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <MaterialCommunityIcons color={color} name="compass-outline" size={24} />,
+          title: 'Travel Connect',
+          tabBarIcon: ({ color }) => <MaterialCommunityIcons color={color} name="account-group-outline" size={24} />,
         }}
       />
       <Tabs.Screen

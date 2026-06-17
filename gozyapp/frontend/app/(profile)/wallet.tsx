@@ -248,16 +248,11 @@ export default function WalletScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         
         {/* â”€â”€â”€ Balance Hero Card â”€â”€â”€ */}
-        <LinearGradient
-          colors={['#0D47A1', '#1E88E5']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.heroCard}
-        >
+        <View style={[styles.heroCard, { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0' }]}>
           <View style={styles.heroCardHeader}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Text style={styles.heroCardLabel}>Total Balance</Text>
-              <MaterialCommunityIcons name="eye-outline" size={16} color="rgba(255,255,255,0.7)" />
+              <MaterialCommunityIcons name="eye-outline" size={16} color="#64748B" />
             </View>
             {isPremiumActive && (
               <View style={styles.premiumBadgeIndicator}>
@@ -290,7 +285,7 @@ export default function WalletScreen() {
               <Text style={styles.quickIconText}>Statement</Text>
             </Pressable>
           </View>
-        </LinearGradient>
+        </View>
 
         {/* â”€â”€â”€ Quick Actions Grid â”€â”€â”€ */}
         <View style={styles.cardContainer}>
@@ -438,15 +433,12 @@ export default function WalletScreen() {
 
           <View style={styles.coinsSplitCard}>
             <View style={styles.coinsLeftPanel}>
-              <LinearGradient
-                colors={['#0D47A1', '#42A5F5']}
-                style={styles.coinsInnerCard}
-              >
+              <View style={[styles.coinsInnerCard, { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0' }]}>
                 <MaterialCommunityIcons name="trophy-award" size={28} color="#FFD700" />
                 <Text style={styles.coinsCardBalance}>{coinsBalance}</Text>
                 <Text style={styles.coinsCardLabel}>Gozy Coins</Text>
                 <Text style={styles.coinsCardDetail}>Earn Coins on every booking & transaction</Text>
-              </LinearGradient>
+              </View>
             </View>
 
             <View style={styles.coinsRightPanel}>
@@ -617,10 +609,7 @@ export default function WalletScreen() {
 
         {/* â”€â”€â”€ Gozy Premium Card â”€â”€â”€ */}
         <View style={styles.cardContainer}>
-          <LinearGradient
-            colors={['#1E1B4B', '#312E81']}
-            style={styles.premiumCard}
-          >
+          <View style={[styles.premiumCard, { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0' }]}>
             <View style={styles.sectionHeaderRow}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <MaterialCommunityIcons name="crown-outline" size={22} color="#FBBF24" />
@@ -666,7 +655,7 @@ export default function WalletScreen() {
                 <Text style={styles.premiumSolidBtnText}>{isPremiumActive ? 'Premium Member' : 'Join Premium'}</Text>
               </Pressable>
             </View>
-          </LinearGradient>
+          </View>
         </View>
 
         {/* â”€â”€â”€ Cashback Center â”€â”€â”€ */}
@@ -1040,7 +1029,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   heroCardLabel: {
-    color: 'rgba(255,255,255,0.8)',
+    color: '#64748B',
     fontSize: 12,
     fontWeight: '700',
   },
@@ -1056,14 +1045,14 @@ const styles = StyleSheet.create({
     color: '#1E1B4B',
   },
   heroCardBalance: {
-    color: '#FFFFFF',
+    color: '#0F172A',
     fontSize: 32,
     fontWeight: '900',
     marginTop: 8,
     letterSpacing: -0.5,
   },
   updatedText: {
-    color: 'rgba(255,255,255,0.7)',
+    color: '#64748B',
     fontSize: 10,
     fontWeight: '600',
     marginTop: 4,
@@ -1253,17 +1242,17 @@ const styles = StyleSheet.create({
   coinsCardBalance: {
     fontSize: 20,
     fontWeight: '900',
-    color: '#FFFFFF',
+    color: '#0F172A',
     marginTop: 4,
   },
   coinsCardLabel: {
     fontSize: 10,
     fontWeight: '800',
-    color: 'rgba(255,255,255,0.8)',
+    color: '#64748B',
   },
   coinsCardDetail: {
     fontSize: 8,
-    color: 'rgba(255,255,255,0.7)',
+    color: '#64748B',
     textAlign: 'center',
     marginTop: 2,
     fontWeight: '600',
@@ -1526,7 +1515,7 @@ const styles = StyleSheet.create({
   premiumTitle: {
     fontSize: 14,
     fontWeight: '900',
-    color: '#FBBF24',
+    color: '#0F172A',
   },
   premiumActiveBadge: {
     backgroundColor: '#10B981',
@@ -1553,7 +1542,9 @@ const styles = StyleSheet.create({
   },
   premiumFeatureCell: {
     width: (screenWidth - 72) / 2,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
     padding: 10,
     borderRadius: 12,
     gap: 4,
@@ -1561,12 +1552,12 @@ const styles = StyleSheet.create({
   premiumFeatureCellTitle: {
     fontSize: 11,
     fontWeight: '900',
-    color: '#FFFFFF',
+    color: '#0F172A',
     marginTop: 2,
   },
   premiumFeatureCellSub: {
     fontSize: 8.5,
-    color: '#CBD5E1',
+    color: '#64748B',
     fontWeight: '600',
   },
   premiumPriceActionRow: {
@@ -1575,13 +1566,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 16,
     borderTopWidth: 0.5,
-    borderTopColor: 'rgba(255,255,255,0.1)',
+    borderTopColor: '#F1F5F9',
     paddingTop: 12,
   },
   premiumPriceText: {
     fontSize: 18,
     fontWeight: '900',
-    color: '#FFFFFF',
+    color: '#0F172A',
   },
   premiumSolidBtn: {
     backgroundColor: '#FBBF24',
