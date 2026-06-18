@@ -531,25 +531,18 @@ export default function WalletScreen() {
 
           <View style={styles.giftCardsLogoGrid}>
             {[
-              { name: 'Amazon', bg: '#111111', icon: 'amazon' },
-              { name: 'Flipkart', bg: '#2563EB', icon: 'shopping-outline' },
-              { name: 'Netflix', bg: '#E50914', icon: 'netflix' },
-              { name: 'Google Play', bg: '#FFFFFF', icon: 'google-play' },
-              { name: 'Swiggy', bg: '#FC8019', icon: 'food-fork-drink' },
-              { name: 'Uber', bg: '#000000', icon: 'taxi' },
+              { name: 'Amazon', icon: 'amazon' },
+              { name: 'Flipkart', icon: 'shopping-outline' },
+              { name: 'Netflix', icon: 'netflix' },
+              { name: 'Google Play', icon: 'google-play' },
+              { name: 'Swiggy', icon: 'food-fork-drink' },
+              { name: 'Uber', icon: 'taxi' },
             ].map((gc) => (
-              <Pressable key={gc.name} style={[styles.giftCardBrandBadge, { backgroundColor: gc.bg, borderWidth: gc.name === 'Google Play' ? 1 : 0 }]} onPress={() => { setSelectedGiftCard(gc.name); setShowGiftCardModal(true); }}>
-                {gc.name === 'Google Play' ? (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    <MaterialCommunityIcons name={gc.icon as any} size={16} color="#34A853" />
-                    <Text style={[styles.giftCardBrandName, { color: '#111' }]}>{gc.name}</Text>
-                  </View>
-                ) : (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    <MaterialCommunityIcons name={gc.icon as any} size={16} color="#FFF" />
-                    <Text style={styles.giftCardBrandName}>{gc.name}</Text>
-                  </View>
-                )}
+              <Pressable key={gc.name} style={[styles.giftCardBrandBadge, { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#000000' }]} onPress={() => { setSelectedGiftCard(gc.name); setShowGiftCardModal(true); }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <MaterialCommunityIcons name={gc.icon as any} size={16} color="#000000" />
+                  <Text style={[styles.giftCardBrandName, { color: '#000000' }]}>{gc.name}</Text>
+                </View>
               </Pressable>
             ))}
           </View>
@@ -1060,8 +1053,10 @@ const styles = StyleSheet.create({
   heroCardActions: {
     marginTop: 20,
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 12,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
   },
   addMoneyPillBtn: {
     flexDirection: 'row',
@@ -1088,8 +1083,9 @@ const styles = StyleSheet.create({
   },
   quickIconBtn: {
     alignItems: 'center',
-    width: '18%',
+    width: '28%',
     gap: 4,
+    marginBottom: 8,
   },
   quickIconBg: {
     width: 38,
@@ -1136,12 +1132,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
   },
   actionGridItem: {
     alignItems: 'center',
-    width: (screenWidth - 80) / 4,
+    width: '30%',
     gap: 6,
+    marginBottom: 8,
   },
   actionGridIconBg: {
     width: 46,
