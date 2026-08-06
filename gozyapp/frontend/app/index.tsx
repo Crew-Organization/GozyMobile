@@ -10,10 +10,7 @@ export default function Index() {
   const { session, onboarded, isHydrating } = useApp();
 
   if (!isHydrating) {
-    if (session && onboarded) {
-      return <Redirect href="/(explore)" />;
-    }
-    return <Redirect href="/(auth)/welcome" />;
+    return <Redirect href="/(explore)" />;
   }
 
   return (

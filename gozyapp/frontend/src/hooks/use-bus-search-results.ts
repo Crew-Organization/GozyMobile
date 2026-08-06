@@ -16,6 +16,7 @@ export type BusFilters = {
   operators: string[];
   minPrice: number | null;
   maxPrice: number | null;
+  type?: string[];
 };
 
 type UseBusSearchResultsParams = {

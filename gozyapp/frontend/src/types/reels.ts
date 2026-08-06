@@ -15,6 +15,7 @@ export interface Reel {
   videoUrl: string;
   thumbnail: string;
   caption: string;
+  category?: string;
   hashtags: string[];
   duration: number;
   likeCount: number;

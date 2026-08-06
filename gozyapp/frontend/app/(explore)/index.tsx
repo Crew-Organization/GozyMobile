@@ -65,7 +65,7 @@
 //   return (
 //     <View style={styles.container}>
 //       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        
+
 //         {/* Header */}
 //         <View style={styles.header}>
 //           <View style={styles.headerLeft}>
@@ -158,7 +158,7 @@
 //           <Pressable style={styles.planTripBtn}>
 //             <Text style={styles.planTripBtnText}>Plan My Trip</Text>
 //           </Pressable>
-          
+
 //           <View style={styles.aiConciergeBox}>
 //             <MaterialCommunityIcons name="creation" size={32} color="#0F172A" />
 //             <Text style={styles.aiConciergeText}>AI CONCIERGE</Text>
@@ -179,7 +179,7 @@
 // const styles = StyleSheet.create({
 //   container: { flex: 1, backgroundColor: '#F8FAFC' },
 //   scrollContent: { paddingBottom: 100 },
-  
+
 //   // Header
 //   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 60, paddingBottom: 16, backgroundColor: '#FFFFFF', borderBottomLeftRadius: 24, borderBottomRightRadius: 24, zIndex: 10, shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 8, elevation: 4 },
 //   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -189,7 +189,7 @@
 //   headerActionBtnText: { fontSize: 12, fontWeight: '800', color: '#0369A1' },
 //   headerAction: { alignItems: 'center', justifyContent: 'center', position: 'relative' },
 //   notifDot: { position: 'absolute', top: -2, right: 2, width: 8, height: 8, borderRadius: 4, backgroundColor: '#EF4444', borderWidth: 1.5, borderColor: '#FFFFFF' },
-  
+
 //   // Unified Grid
 //   mainGridCard: { backgroundColor: '#FFFFFF', marginHorizontal: 16, borderRadius: 24, paddingTop: 20, paddingHorizontal: 12, shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 4, marginTop: 24, marginBottom: 24 },
 //   unifiedGrid: { flexDirection: 'row', flexWrap: 'wrap' },
@@ -199,7 +199,7 @@
 //   badgeText: { color: '#FFF', fontSize: 7, fontWeight: '900', textTransform: 'uppercase' },
 //   unifiedModuleLabel: { fontSize: 10, fontWeight: '600', color: '#334155', textAlign: 'center', lineHeight: 12 },
 //   chevronWrapper: { alignItems: 'center', paddingVertical: 6, marginTop: 8 },
-  
+
 //   // Sections Shared
 //   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, marginBottom: 16, marginTop: 8 },
 //   sectionTitle: { fontSize: 18, fontWeight: '900', color: '#0F172A', letterSpacing: -0.5 },
@@ -207,14 +207,14 @@
 //   viewAllBtnInline: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 //   viewAllBtnInlineText: { fontSize: 13, fontWeight: '800', color: '#0EA5E9' },
 //   horizontalScrollContainer: { paddingHorizontal: 16, gap: 12 },
-  
+
 //   // Filter Pills
 //   filterPillsContainer: { paddingHorizontal: 16, gap: 12, marginBottom: 16 },
 //   filterPill: { paddingHorizontal: 20, paddingVertical: 8, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#CBD5E1' },
 //   filterPillActive: { borderColor: '#0EA5E9', backgroundColor: '#F0F9FF' },
 //   filterPillText: { fontSize: 13, fontWeight: '600', color: '#334155' },
 //   filterPillTextActive: { color: '#0EA5E9', fontWeight: '800' },
-  
+
 //   // Offer Cards
 //   offerCard: { width: screenWidth * 0.82, height: 180, borderRadius: 20, overflow: 'hidden', backgroundColor: '#E2E8F0', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 5 },
 //   offerBadge: { position: 'absolute', top: 16, left: 16, backgroundColor: '#FFFFFF', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
@@ -222,7 +222,7 @@
 //   offerContent: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 16 },
 //   offerTitle: { color: '#FFFFFF', fontSize: 18, fontWeight: '900', marginBottom: 4 },
 //   offerSubtitle: { color: '#E2E8F0', fontSize: 12, fontWeight: '500' },
-  
+
 //   // AI Concierge
 //   adventureCard: { backgroundColor: '#FFFFFF', marginHorizontal: 16, marginTop: 24, borderRadius: 24, padding: 24, alignItems: 'center', shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
 //   advTitle: { fontSize: 18, fontWeight: '900', color: '#0F172A', textAlign: 'center', marginBottom: 8 },
@@ -237,7 +237,7 @@
 // });
 
 
- import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   ScrollView, StyleSheet, Text, View, Pressable,
   Dimensions, Alert, ImageBackground, Modal, FlatList
@@ -320,43 +320,43 @@ const flightDeals = [
 
 // â”€â”€ AIRLINE STORES (more cards, no blue overlay) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const airlineStores = [
-  { id: 'ai',        name: 'Air India',         image: 'https://images.unsplash.com/photo-1436491865332-7a615061c443?w=400&q=90', tailColor: '#C8102E' },
-  { id: 'etihad',    name: 'Etihad Airways',    image: 'https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=400&q=90', tailColor: '#BFA46A' },
-  { id: 'malaysia',  name: 'Malaysia Airlines', image: 'https://images.unsplash.com/photo-1517999144091-3d9dca6d1e43?w=400&q=90', tailColor: '#CC0001' },
-  { id: 'airasia',   name: 'AirAsia',           image: 'https://images.unsplash.com/photo-1483450388369-9ed95738483c?w=400&q=90', tailColor: '#FF0000' },
-  { id: 'emirates',  name: 'Emirates',          image: 'https://images.unsplash.com/photo-1556388158-158ea5ccacbd?w=400&q=90', tailColor: '#D4A017' },
-  { id: 'singapore', name: 'Singapore Airlines',image: 'https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=400&q=90', tailColor: '#00308F' },
-  { id: 'indigo',    name: 'IndiGo',            image: 'https://images.unsplash.com/photo-1542296332-2e4473faf563?w=400&q=90', tailColor: '#1E3A8A' },
+  { id: 'ai', name: 'Air India', image: 'https://images.unsplash.com/photo-1436491865332-7a615061c443?w=400&q=90', tailColor: '#C8102E' },
+  { id: 'etihad', name: 'Etihad Airways', image: 'https://images.unsplash.com/photo-1540962351504-03099e0a754b?w=400&q=90', tailColor: '#BFA46A' },
+  { id: 'malaysia', name: 'Malaysia Airlines', image: 'https://images.unsplash.com/photo-1517999144091-3d9dca6d1e43?w=400&q=90', tailColor: '#CC0001' },
+  { id: 'airasia', name: 'AirAsia', image: 'https://images.unsplash.com/photo-1483450388369-9ed95738483c?w=400&q=90', tailColor: '#FF0000' },
+  { id: 'emirates', name: 'Emirates', image: 'https://images.unsplash.com/photo-1556388158-158ea5ccacbd?w=400&q=90', tailColor: '#D4A017' },
+  { id: 'singapore', name: 'Singapore Airlines', image: 'https://images.unsplash.com/photo-1474302770737-173ee21bab63?w=400&q=90', tailColor: '#00308F' },
+  { id: 'indigo', name: 'IndiGo', image: 'https://images.unsplash.com/photo-1542296332-2e4473faf563?w=400&q=90', tailColor: '#1E3A8A' },
 ];
 
 // â”€â”€ HOTEL STORES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const hotelStores = [
-  { id: 'sterling', title: 'Sterling Hotels &\nResorts', logoText: 'Sterling',    logoColor: '#D946EF', logoBg: '#FFF',    image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&q=80' },
-  { id: 'hyatt',    title: 'Hyatt Hotels',               logoText: 'WORLD\nOF HYATT', logoColor: '#FFF', logoBg: '#0052CC', image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600&q=80' },
-  { id: 'orchid',   title: 'Royal Orchid\nHotels',       logoText: 'ROYAL\nORCHID',   logoColor: '#FFF', logoBg: '#7C3AED', image: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600&q=80' },
+  { id: 'sterling', title: 'Sterling Hotels &\nResorts', logoText: 'Sterling', logoColor: '#D946EF', logoBg: '#FFF', image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&q=80' },
+  { id: 'hyatt', title: 'Hyatt Hotels', logoText: 'WORLD\nOF HYATT', logoColor: '#FFF', logoBg: '#0052CC', image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600&q=80' },
+  { id: 'orchid', title: 'Royal Orchid\nHotels', logoText: 'ROYAL\nORCHID', logoColor: '#FFF', logoBg: '#7C3AED', image: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=600&q=80' },
 ];
 
 // â”€â”€ WHAT'S NEW â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const whatsNewStories = [
   { id: 's1', label: 'Train Seat\nAvailability F...', img: 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?w=200&q=80' },
-  { id: 's2', label: "MMT's Travel\nCard is Here",   img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=200&q=80' },
-  { id: 's3', label: 'Tours &\nAttractions',         img: 'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=200&q=80' },
-  { id: 's4', label: 'Custom Cab\nAdd-ons',          img: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=200&q=80' },
-  { id: 's5', label: 'Food on Train\nServices',      img: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=200&q=80' },
+  { id: 's2', label: "MMT's Travel\nCard is Here", img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=200&q=80' },
+  { id: 's3', label: 'Tours &\nAttractions', img: 'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=200&q=80' },
+  { id: 's4', label: 'Custom Cab\nAdd-ons', img: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=200&q=80' },
+  { id: 's5', label: 'Food on Train\nServices', img: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=200&q=80' },
 ];
 
 // â”€â”€ WHERE 2 GO â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const allWhere2Go = [
-  { id: 'w1',  image: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=500&q=80', location: 'Jammu',     subtitle: 'A Slice of Heaven',                   tall: true },
-  { id: 'w2',  image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=500&q=80', sponsored: true,       text: "Take a break at Australia's Getaways." },
-  { id: 'w3',  image: 'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=500&q=80', location: 'Kenya',     subtitle: 'Deep dive into wildlife',              author: 'Sushil Sharma', video: '0:43' },
-  { id: 'w4',  image: 'https://images.unsplash.com/photo-1431274172761-fca41d930114?w=500&q=80', location: 'Paris',     subtitle: 'A blissful trip to Paris',             author: 'Vamsi Kaka' },
-  { id: 'w5',  image: 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=500&q=80', rating: '4.0/5',       title: 'The Greenfields Resort',                 location: 'Chevella' },
-  { id: 'w6',  image: 'https://images.unsplash.com/photo-1582640810028-b4be59f16a08?w=500&q=80', rating: '4.5/5',       title: "Hampi's Boulders Resort",                location: 'Hampi' },
-  { id: 'w7',  image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=500&q=80', location: 'Goa',       subtitle: 'Sun, Sand & Serenity',                author: 'Priya Mehta' },
-  { id: 'w8',  image: 'https://images.unsplash.com/photo-1605649487212-47bdab064df7?w=500&q=80', location: 'Ladakh',    subtitle: 'The Land of High Passes',             author: 'Rohit Singh' },
-  { id: 'w9',  image: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=500&q=80', location: 'Rajasthan', subtitle: 'Colors of the Desert',                author: 'Ananya Roy' },
-  { id: 'w10', image: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=500&q=80', location: 'Kerala',    subtitle: 'God\'s Own Country',                  author: 'Dev Nair' },
+  { id: 'w1', image: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?w=500&q=80', location: 'Jammu', subtitle: 'A Slice of Heaven', tall: true },
+  { id: 'w2', image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=500&q=80', sponsored: true, text: "Take a break at Australia's Getaways." },
+  { id: 'w3', image: 'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=500&q=80', location: 'Kenya', subtitle: 'Deep dive into wildlife', author: 'Sushil Sharma', video: '0:43' },
+  { id: 'w4', image: 'https://images.unsplash.com/photo-1431274172761-fca41d930114?w=500&q=80', location: 'Paris', subtitle: 'A blissful trip to Paris', author: 'Vamsi Kaka' },
+  { id: 'w5', image: 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=500&q=80', rating: '4.0/5', title: 'The Greenfields Resort', location: 'Chevella' },
+  { id: 'w6', image: 'https://images.unsplash.com/photo-1582640810028-b4be59f16a08?w=500&q=80', rating: '4.5/5', title: "Hampi's Boulders Resort", location: 'Hampi' },
+  { id: 'w7', image: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=500&q=80', location: 'Goa', subtitle: 'Sun, Sand & Serenity', author: 'Priya Mehta' },
+  { id: 'w8', image: 'https://images.unsplash.com/photo-1605649487212-47bdab064df7?w=500&q=80', location: 'Ladakh', subtitle: 'The Land of High Passes', author: 'Rohit Singh' },
+  { id: 'w9', image: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=500&q=80', location: 'Rajasthan', subtitle: 'Colors of the Desert', author: 'Ananya Roy' },
+  { id: 'w10', image: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=500&q=80', location: 'Kerala', subtitle: 'God\'s Own Country', author: 'Dev Nair' },
 ];
 
 import { router } from 'expo-router';
@@ -364,6 +364,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '@/src/context/app-context';
 import { useSuperAppStore } from '@/src/store/super-app-store';
 import { useHideChatbotOnScroll } from '@/src/hooks/useHideChatbotOnScroll';
+import { HapticsService } from '@/src/services/secure-storage';
+import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
 
 export default function SuperAppDashboard() {
   const insets = useSafeAreaInsets();
@@ -386,11 +388,12 @@ export default function SuperAppDashboard() {
     return () => clearInterval(timer);
   }, []);
 
-  const currentPlaceholder = searchPlaceholders[placeholderIndex] === 'Search or ask a question...' 
-    ? 'Search or ask a question...' 
+  const currentPlaceholder = searchPlaceholders[placeholderIndex] === 'Search or ask a question...'
+    ? 'Search or ask a question...'
     : `Search ${searchPlaceholders[placeholderIndex]}...`;
 
   const handleFeaturePress = (id?: string) => {
+    HapticsService.trigger('selection');
     if (id === 'food') router.push('/food');
     else if (id === 'hotels' || id === 'hourly') router.push('/(hotels)/hotels');
     else if (id === 'cabs') router.push('/(travel)/(cabs)/cab');
@@ -408,8 +411,8 @@ export default function SuperAppDashboard() {
 
   return (
     <View style={styles.container}>
-      <ScrollView 
-        showsVerticalScrollIndicator={false} 
+      <ScrollView
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
         onScroll={handleScroll}
         scrollEventThrottle={16}
@@ -418,21 +421,27 @@ export default function SuperAppDashboard() {
         {/* â”€â”€ HEADER â”€â”€ */}
         <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 16 }]}>
           <View style={styles.headerLeft}>
-            <Image 
-              source={require('@/assets/images/logo.svg')} 
-              style={{ width: 44, height: 44, borderRadius: 8 }} 
-              contentFit="cover" 
+            <Image
+              source={require('@/assets/images/logo.svg')}
+              style={{ width: 44, height: 44, borderRadius: 8 }}
+              contentFit="cover"
             />
           </View>
 
+          {/* UNIVERSAL OMNIBOX */}
           <Pressable
-            onPress={() => Alert.alert('Search', 'Search for flights, hotels, food, and more!')}
-            style={styles.headerSearchBar}
+            onPress={() => Alert.alert('Universal Search', 'AI-powered search for anything in Gozy')}
+            style={styles.omnibox}
+            accessibilityRole="search"
+            accessibilityLabel="Universal Search Omnibox"
           >
-            <MaterialCommunityIcons name="magnify" size={18} color="#64748B" style={{ marginRight: 6 }} />
-            <Text style={styles.headerSearchPlaceholder} numberOfLines={1}>
+            <MaterialCommunityIcons name="magnify" size={20} color="#0EA5E9" style={{ marginRight: 8 }} />
+            <Text style={styles.omniboxPlaceholder} numberOfLines={1}>
               {currentPlaceholder}
             </Text>
+            <View style={styles.omniboxMic}>
+              <MaterialCommunityIcons name="microphone" size={18} color="#FFF" />
+            </View>
           </Pressable>
 
           <View style={styles.headerRight}>
@@ -459,76 +468,96 @@ export default function SuperAppDashboard() {
           </View>
         </View>
 
-        {/* ————— GRID ————— */}
-        <View style={styles.mainGridCard}>
-          <View style={styles.unifiedGrid}>
-            {visibleModules.map((item) => (
-              <Pressable key={item.id} style={styles.unifiedModule} onPress={() => handleFeaturePress(item.id)}>
-                <View style={styles.unifiedIconContainer}>
-                  {(item as any).badge && (
-                    <View style={styles.badgeWrapper}>
-                      <Text style={styles.badgeText}>{(item as any).badge}</Text>
-                    </View>
-                  )}
-                  <MaterialCommunityIcons name={item.icon as any} size={26} color="#0084FF" />
+        {/* ————— AI CONTEXT HERO & HORIZON WIDGETS ————— */}
+        <Animated.View style={styles.aiContextWrapper} entering={FadeInDown.duration(600).springify()}>
+          <View style={styles.greetingHeader}>
+            <Text style={styles.greetingTime}>Good Morning, Nikhitha</Text>
+            <Text style={styles.greetingSub}>Your flight to DEL is in 4 hours. You should leave for the airport soon.</Text>
+          </View>
+
+          <Animated.ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizonScroll}>
+            {/* Active Trip Widget */}
+            <Pressable
+              style={[styles.horizonWidget, { backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderWidth: 1 }]}
+              onPress={() => { HapticsService.trigger('selection'); router.push('/(travel)/(flights)/travel-ticket'); }}
+              accessibilityRole="button"
+              accessibilityLabel="View Upcoming Flight to Delhi"
+            >
+              <View style={styles.widgetHeader}>
+                <MaterialCommunityIcons name="airplane-takeoff" size={20} color="#0284C7" />
+                <View style={styles.liveBadge}><Text style={styles.liveBadgeText}>UPCOMING</Text></View>
+              </View>
+              <Text style={styles.widgetTitle}>HYD → DEL</Text>
+              <Text style={styles.widgetSub}>IndiGo 6E 543 • Terminal 2</Text>
+              <View style={styles.widgetAction}>
+                <Text style={styles.widgetActionText}>View Boarding Pass</Text>
+                <MaterialCommunityIcons name="arrow-right" size={16} color="#0284C7" />
+              </View>
+            </Pressable>
+
+            {/* Food Order Widget */}
+            <Pressable
+              style={[styles.horizonWidget, { backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderWidth: 1 }]}
+              onPress={() => { HapticsService.trigger('selection'); router.push('/(food-module)'); }}
+              accessibilityRole="button"
+              accessibilityLabel="Track Food Order"
+            >
+              <View style={styles.widgetHeader}>
+                <MaterialCommunityIcons name="silverware-fork-knife" size={20} color="#C2410C" />
+                <View style={[styles.liveBadge, { backgroundColor: '#EA580C' }]}><Text style={styles.liveBadgeText}>ON THE WAY</Text></View>
+              </View>
+              <Text style={styles.widgetTitle}>Biryani Arriving</Text>
+              <Text style={styles.widgetSub}>Delivery in 12 mins • Zomato</Text>
+              <View style={[styles.widgetAction, { backgroundColor: 'rgba(234, 88, 12, 0.1)' }]}>
+                <Text style={[styles.widgetActionText, { color: '#C2410C' }]}>Track Order</Text>
+                <MaterialCommunityIcons name="map-marker-radius" size={16} color="#C2410C" />
+              </View>
+            </Pressable>
+
+            {/* Wallet Widget */}
+            <Pressable
+              style={[styles.horizonWidget, { backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderWidth: 1 }]}
+              onPress={() => { HapticsService.trigger('selection'); router.push('/(profile)/wallet'); }}
+              accessibilityRole="button"
+              accessibilityLabel="Open Wallet to Scan and Pay"
+            >
+              <View style={styles.widgetHeader}>
+                <MaterialCommunityIcons name="wallet-outline" size={20} color="#15803D" />
+                <View style={[styles.liveBadge, { backgroundColor: '#16A34A' }]}><Text style={styles.liveBadgeText}>SECURE</Text></View>
+              </View>
+              <Text style={styles.widgetTitle}>₹ 4,520</Text>
+              <Text style={styles.widgetSub}>GozyPay Balance</Text>
+              <View style={[styles.widgetAction, { backgroundColor: 'rgba(22, 163, 74, 0.1)' }]}>
+                <MaterialCommunityIcons name="qrcode-scan" size={16} color="#15803D" style={{ marginRight: 4 }} />
+                <Text style={[styles.widgetActionText, { color: '#15803D' }]}>Scan & Pay</Text>
+              </View>
+            </Pressable>
+          </Animated.ScrollView>
+        </Animated.View>
+
+        {/* ————— QUICK ACTIONS GRID (Minimal) ————— */}
+        <Animated.View style={styles.quickActionsContainer} entering={FadeInDown.delay(200).duration(600).springify()}>
+          <Text style={styles.quickActionsTitle}>Explore Categories</Text>
+          <View style={styles.quickGrid}>
+            {[
+              { id: 'flights', label: 'Flights', icon: 'airplane', color: '#0084FF' },
+              { id: 'bus', label: 'Buses', icon: 'bus', color: '#10B981' },
+              { id: 'hotels', label: 'Hotels', icon: 'office-building', color: '#8B5CF6' },
+              { id: 'trains', label: 'Trains', icon: 'train', color: '#EF4444' },
+              { id: 'movies', label: 'Movies', icon: 'movie-open', color: '#EAB308' },
+              { id: 'food', label: 'Food', icon: 'silverware', color: '#F97316' },
+              { id: 'shopping', label: 'Shop', icon: 'shopping-outline', color: '#EC4899' },
+              { id: 'cabs', label: 'Cabs', icon: 'taxi', color: '#3B82F6' },
+            ].map(item => (
+              <Pressable key={item.id} style={styles.quickActionItem} onPress={() => handleFeaturePress(item.id)}>
+                <View style={[styles.quickActionIcon, { backgroundColor: '#FFFFFF' }]}>
+                  <MaterialCommunityIcons name={item.icon as any} size={24} color={item.color} />
                 </View>
-                <Text style={styles.unifiedModuleLabel} numberOfLines={2}>{item.label}</Text>
+                <Text style={styles.quickActionLabel}>{item.label}</Text>
               </Pressable>
             ))}
           </View>
-          <Pressable style={styles.chevronWrapper} onPress={() => setIsExpanded(!isExpanded)}>
-            <MaterialCommunityIcons name={isExpanded ? 'chevron-up' : 'chevron-down'} size={24} color="#0084FF" />
-          </Pressable>
-        </View>
-
-        {/* ————— TARA AI HERO CARD ————— */}
-        <Pressable onPress={() => router.push('/(chatbot)/chatbot')} style={styles.taraHeroCard}>
-          <LinearGradient
-            colors={['#FFFFFF', '#FFFFFF']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.taraHeroGradient}
-          >
-            <View style={styles.taraHeroHeader}>
-              <View style={styles.taraHeroAvatarContainer}>
-                <Image
-                  source={require('@/assets/images/tara-avatar.png')}
-                  style={styles.taraHeroAvatar}
-                />
-                <View style={styles.taraHeroActiveDot} />
-              </View>
-              <View>
-                <Text style={styles.taraHeroName}>AI Assistant</Text>
-                <Text style={styles.taraHeroStatus}>Your Action-Enabled Assistant</Text>
-              </View>
-            </View>
-            <Text style={styles.taraHeroPrompt}>What can I help with today?</Text>
-            
-            <View style={styles.taraHeroSearch}>
-              <MaterialCommunityIcons name="magnify" size={16} color="#64748B" />
-              <Text style={styles.taraHeroSearchText}>Plan Goa trip, order biryani, search earbuds...</Text>
-            </View>
-
-            <View style={styles.taraHeroShortcutGrid}>
-              <View style={styles.taraHeroShortcut}>
-                <MaterialCommunityIcons name="microphone" size={16} color="#93C5FD" style={{ marginRight: 2 }} />
-                <Text style={styles.taraHeroShortcutText}>Voice</Text>
-              </View>
-              <View style={styles.taraHeroShortcut}>
-                <MaterialCommunityIcons name="keyboard-outline" size={16} color="#93C5FD" style={{ marginRight: 2 }} />
-                <Text style={styles.taraHeroShortcutText}>Chat</Text>
-              </View>
-              <View style={styles.taraHeroShortcut}>
-                <MaterialCommunityIcons name="qrcode-scan" size={16} color="#93C5FD" style={{ marginRight: 2 }} />
-                <Text style={styles.taraHeroShortcutText}>Scan</Text>
-              </View>
-              <View style={styles.taraHeroShortcut}>
-                <MaterialCommunityIcons name="map-marker-radius-outline" size={16} color="#93C5FD" style={{ marginRight: 2 }} />
-                <Text style={styles.taraHeroShortcutText}>Nearby</Text>
-              </View>
-            </View>
-          </LinearGradient>
-        </Pressable>
+        </Animated.View>
 
         {/* â•â•â•â• NEW UI FROM HERE â•â•â•â• */}
 
@@ -1000,20 +1029,37 @@ export default function SuperAppDashboard() {
         </View>
       </Modal>
 
+      {/* â”€â”€ GLOWING AI FAB â”€â”€ */}
+      <Pressable
+        style={styles.aiFab}
+        onPress={() => router.push('/(chatbot)/chatbot')}
+        accessibilityRole="button"
+        accessibilityLabel="Open Tara AI Assistant"
+      >
+        <LinearGradient colors={['#38BDF8', '#0284C7', '#0F172A']} style={styles.aiFabGradient}>
+          <MaterialCommunityIcons name="creation" size={24} color="#FFF" />
+        </LinearGradient>
+      </Pressable>
+
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  container: { flex: 1, backgroundColor: '#FFFFFF' },
   scrollContent: { paddingBottom: 130 },
 
-  // â”€â”€ HEADER â”€â”€
+  // â”€â”€ HEADER & OMNIBOX â”€â”€
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 16, backgroundColor: '#FFFFFF', borderBottomLeftRadius: 24, borderBottomRightRadius: 24, zIndex: 10, shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 8, elevation: 4 },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerTitle: { fontSize: 18, fontWeight: '900', color: '#0F172A' },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   headerRightLogos: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  omnibox: { flex: 1, flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10, marginHorizontal: 12, borderWidth: 1, borderColor: '#E2E8F0', shadowColor: '#0EA5E9', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 2 },
+  omniboxPlaceholder: { flex: 1, color: '#64748B', fontSize: 13, fontWeight: '600' },
+  omniboxMic: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#0EA5E9', alignItems: 'center', justifyContent: 'center', marginLeft: 8 },
+  aiFab: { position: 'absolute', bottom: 90, right: 20, width: 60, height: 60, borderRadius: 30, shadowColor: '#0EA5E9', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.5, shadowRadius: 16, elevation: 12, overflow: 'hidden' },
+  aiFabGradient: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   myCashText: { fontSize: 18, fontWeight: '800', color: '#000', fontStyle: 'italic', letterSpacing: -0.5 },
   myBizLogo: { backgroundColor: '#E53E3E', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
   myBizText: { color: '#FFF', fontSize: 13, fontWeight: '900', fontStyle: 'italic' },
@@ -1354,93 +1400,28 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '800',
   },
-  // Tara AI Hero Card
-  taraHeroCard: {
-    marginHorizontal: 16,
-    borderRadius: 24,
-    overflow: 'hidden',
-    marginTop: 8,
-    marginBottom: 20,
-    shadowColor: '#111827',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  taraHeroGradient: {
-    padding: 20,
-  },
-  taraHeroHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  taraHeroAvatarContainer: {
-    position: 'relative',
-    marginRight: 10,
-  },
-  taraHeroAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#EEF2F7',
-  },
-  taraHeroActiveDot: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#10B981',
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
-  },
-  taraHeroName: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#1E293B',
-  },
-  taraHeroStatus: {
-    fontSize: 10,
-    color: '#64748B',
-    fontWeight: '600',
-  },
-  taraHeroPrompt: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#0F172A',
-    marginBottom: 12,
-  },
-  taraHeroSearch: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F1F5F9',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: 16,
-  },
-  taraHeroSearchText: {
-    color: '#64748B',
-    fontSize: 11,
-    marginLeft: 6,
-    flex: 1,
-  },
-  taraHeroShortcutGrid: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 8,
-  },
-  taraHeroShortcut: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  taraHeroShortcutText: {
-    color: '#475569',
-    fontSize: 11,
-    fontWeight: '700',
-  },
+  // AI Context & Widgets
+  aiContextWrapper: { marginTop: 8, marginBottom: 24 },
+  greetingHeader: { paddingHorizontal: 20, marginBottom: 16 },
+  greetingTime: { fontSize: 24, fontWeight: '900', color: '#0F172A', letterSpacing: -0.5 },
+  greetingSub: { fontSize: 13, color: '#475569', marginTop: 4, lineHeight: 18, paddingRight: 20 },
+
+  horizonScroll: { paddingHorizontal: 16, gap: 12 },
+  horizonWidget: { width: 220, borderRadius: 20, padding: 16, shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 8, elevation: 3 },
+  widgetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  liveBadge: { backgroundColor: '#0284C7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
+  liveBadgeText: { color: '#FFF', fontSize: 9, fontWeight: '900', letterSpacing: 0.5 },
+  widgetTitle: { fontSize: 16, fontWeight: '900', color: '#0F172A', marginBottom: 2 },
+  widgetSub: { fontSize: 12, color: '#475569', marginBottom: 16 },
+  widgetAction: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(2, 132, 199, 0.1)', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, alignSelf: 'flex-start', gap: 4 },
+  widgetActionText: { fontSize: 11, fontWeight: '800', color: '#0284C7' },
+
+  // Quick Actions Grid
+  quickActionsContainer: { paddingHorizontal: 20, marginBottom: 24 },
+  quickActionsTitle: { fontSize: 16, fontWeight: '900', color: '#0F172A', marginBottom: 16 },
+  quickGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 24 },
+  quickActionItem: { alignItems: 'center', gap: 8, width: '22%' },
+  quickActionIcon: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  quickActionLabel: { fontSize: 12, fontWeight: '700', color: '#334155' },
 });
 

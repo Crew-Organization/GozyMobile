@@ -541,7 +541,7 @@ export default function CategoriesScreen() {
       {/* Segmented Top Gender Tabs */}
       <GenderTabs
         activeTab={selectedGender}
-        onTabChange={(tab) => {
+        onTabChange={(tab: any) => {
           setSelectedGender(tab);
           // Sync left list active entry based on tab selections
           if (tab === 'MEN') handleCategorySelect('men');

@@ -8,11 +8,15 @@ import {
   type PropsWithChildren,
 } from 'react';
 import { io, type Socket } from 'socket.io-client';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { api } from '@/src/lib/api';
 import { mockBootstrap } from '@/src/lib/mock-data';
 import { configureNotifications, sendLocalNotification } from '@/src/lib/notifications';
 import { useInitializeAppData } from '@/src/hooks/useInitializeAppData';
+import { SecureStorageService, BiometricService, HapticsService, type HapticType } from '@/src/services/secure-storage';
+import { lightColors, darkColors, type ColorPalette } from '@/src/theme/tokens';
+
 import type {
   AppNotification,
   AssistantMessage,
@@ -48,12 +52,21 @@ type ProfileInput = {
   preferredCategories: Category[];
 };
 
+export type ThemeMode = 'light' | 'dark' | 'system';
+
 type AppContextValue = {
   isHydrating: boolean;
   session: Session | null;
   onboarded: boolean;
   otpRequestedFor: string | null;
   otpChannel: AuthChannel | null;
+  themeMode: ThemeMode;
+  setThemeMode: (mode: ThemeMode) => void;
+  activeTheme: ColorPalette;
+  isBiometricsEnabled: boolean;
+  toggleBiometrics: (enabled: boolean) => Promise<boolean>;
+  triggerHaptic: (type?: HapticType) => void;
+  restoreSession: () => Promise<boolean>;
   feed: Experience[];
   matches: MatchProfile[];
   conversations: Conversation[];
@@ -92,6 +105,8 @@ type AppContextValue = {
 };
 
 const initialDashboard = mockBootstrap.dashboard;
+const OFFLINE_CACHE_KEY = 'gozy_enterprise_offline_cache_v1';
+const THEME_MODE_KEY = 'gozy_theme_mode_pref';
 
 const AppContext = createContext<AppContextValue | null>(null);
 
@@ -143,6 +158,12 @@ export function AppProvider({ children }: PropsWithChildren) {
   const [isChatbotVisible, setIsChatbotVisible] = useState(true);
   const [otpRequestedFor, setOtpRequestedFor] = useState<string | null>(null);
   const [otpChannel, setOtpChannel] = useState<AuthChannel | null>(null);
+  
+  // Theme & Security states
+  const [themeMode, setThemeModeState] = useState<ThemeMode>('light');
+  const [isBiometricsEnabled, setIsBiometricsEnabled] = useState(false);
+  const activeTheme = themeMode === 'dark' ? darkColors : lightColors;
+
   const [feed, setFeed] = useState<Experience[]>(mockBootstrap.feed);
   const [matches, setMatches] = useState<MatchProfile[]>(mockBootstrap.matches);
   const [conversations, setConversations] = useState<Conversation[]>(mockBootstrap.conversations);
@@ -164,10 +185,92 @@ export function AppProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     configureNotifications();
+    initializeEnterprisePreferences();
   }, []);
 
   // Initialize chat and reels data
   useInitializeAppData();
+
+  const initializeEnterprisePreferences = async () => {
+    try {
+      const storedTheme = await AsyncStorage.getItem(THEME_MODE_KEY);
+      if (storedTheme === 'dark' || storedTheme === 'light' || storedTheme === 'system') {
+        setThemeModeState(storedTheme as ThemeMode);
+      }
+      const bioEnabled = await SecureStorageService.isBiometricsEnabled();
+      setIsBiometricsEnabled(bioEnabled);
+
+      // Attempt restoring offline cached session
+      await restoreSession();
+    } catch (err) {
+      console.warn('Failed initializing preferences:', err);
+    }
+  };
+
+  const setThemeMode = async (mode: ThemeMode) => {
+    HapticsService.trigger('selection');
+    setThemeModeState(mode);
+    await AsyncStorage.setItem(THEME_MODE_KEY, mode).catch(() => {});
+  };
+
+  const toggleBiometrics = async (enabled: boolean): Promise<boolean> => {
+    if (enabled) {
+      const avail = await BiometricService.isAvailable();
+      if (!avail.available) {
+        HapticsService.trigger('error');
+        return false;
+      }
+      const authenticated = await BiometricService.authenticate('Verify identity to enable Biometric Fast-Login');
+      if (!authenticated) return false;
+    }
+    await SecureStorageService.setBiometricsEnabled(enabled);
+    setIsBiometricsEnabled(enabled);
+    HapticsService.trigger('success');
+    return true;
+  };
+
+  const restoreSession = async (): Promise<boolean> => {
+    try {
+      const { sessionToken } = await SecureStorageService.getToken();
+      if (!sessionToken) return false;
+
+      const cached = await AsyncStorage.getItem(OFFLINE_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed.session) {
+          setSession(parsed.session);
+          setOnboarded(Boolean(parsed.onboarded ?? parsed.session.user.name));
+          if (parsed.walletBalance !== undefined) setWalletBalance(parsed.walletBalance);
+          if (parsed.bookings) setBookings(parsed.bookings);
+          return true;
+        }
+      }
+    } catch (e) {
+      console.warn('Session restore error:', e);
+    }
+    return false;
+  };
+
+  const cacheOfflineState = async (nextSession: Session | null, isOnboarded: boolean) => {
+    try {
+      if (!nextSession) {
+        await AsyncStorage.removeItem(OFFLINE_CACHE_KEY);
+        return;
+      }
+      await AsyncStorage.setItem(
+        OFFLINE_CACHE_KEY,
+        JSON.stringify({
+          session: nextSession,
+          onboarded: isOnboarded,
+          walletBalance,
+          bookings,
+        }),
+      );
+      await SecureStorageService.setToken(nextSession.token ?? 'enterprise_jwt_token', 'refresh_token_v1');
+    } catch (err) {
+      console.warn('Failed saving offline cache:', err);
+    }
+  };
 
   useEffect(() => {
     if (!session) {
@@ -187,6 +290,7 @@ export function AppProvider({ children }: PropsWithChildren) {
     });
 
     socket.on('chat:new', (payload: { conversationId: string; message: string; senderName: string }) => {
+      HapticsService.trigger('light');
       setConversations((current) =>
         current.map((conversation) => {
           if (conversation.id !== payload.conversationId) {
@@ -251,12 +355,15 @@ export function AppProvider({ children }: PropsWithChildren) {
         setEvents,
         setAssistantMessages,
       });
+    } catch (e) {
+      console.warn('Network hydration fallback - using local offline cache');
     } finally {
       setIsHydrating(false);
     }
   };
 
   const requestOtp = async (identifier: string, channel: AuthChannel) => {
+    HapticsService.trigger('light');
     const response = await api.requestOtp(identifier, channel);
     setOtpRequestedFor(identifier);
     setOtpChannel(channel);
@@ -265,12 +372,16 @@ export function AppProvider({ children }: PropsWithChildren) {
 
   const verifyOtp = async (code: string) => {
     if (!otpRequestedFor) {
-      throw new Error('OTP requested email missing');
+      HapticsService.trigger('error');
+      throw new Error('OTP requested email/phone missing');
     }
 
     const nextSession = await api.verifyOtp(otpRequestedFor, otpChannel ?? 'email', code);
+    HapticsService.trigger('success');
     setSession(nextSession);
-    setOnboarded(Boolean(nextSession.user.name));
+    const onboardStatus = Boolean(nextSession.user.name);
+    setOnboarded(onboardStatus);
+    await cacheOfflineState(nextSession, onboardStatus);
     await hydrateApp();
     return nextSession;
   };
@@ -279,17 +390,22 @@ export function AppProvider({ children }: PropsWithChildren) {
     provider: AuthProvider,
     mode: 'signin' | 'signup',
   ) => {
+    HapticsService.trigger('medium');
     const nextSession = await api.continueWithProvider(provider, mode);
     setSession(nextSession);
-    setOnboarded(Boolean(nextSession.user.name));
+    const onboardStatus = Boolean(nextSession.user.name);
+    setOnboarded(onboardStatus);
+    await cacheOfflineState(nextSession, onboardStatus);
     await hydrateApp();
     return nextSession;
   };
 
   const continueAsDemo = async () => {
+    HapticsService.trigger('success');
     const nextSession = await api.continueAsDemo();
     setSession(nextSession);
     setOnboarded(true);
+    await cacheOfflineState(nextSession, true);
     await hydrateApp();
     return nextSession;
   };
@@ -300,17 +416,21 @@ export function AppProvider({ children }: PropsWithChildren) {
     }
 
     const updatedUser = await api.updateProfile(profile as Partial<UserProfile>);
-    setSession({
+    const newSession = {
       ...session,
       user: {
         ...session.user,
         ...updatedUser,
       },
-    });
+    };
+    setSession(newSession);
     setOnboarded(true);
+    await cacheOfflineState(newSession, true);
+    HapticsService.trigger('success');
   };
 
   const handleFeedSwipe = async (experienceId: string, direction: SwipeDirection) => {
+    HapticsService.trigger('selection');
     await api.swipeExperience(experienceId, direction);
     const swiped = feed.find((item) => item.id === experienceId);
     if (!swiped) {
@@ -341,6 +461,7 @@ export function AppProvider({ children }: PropsWithChildren) {
   };
 
   const likeMatch = async (matchId: string) => {
+    HapticsService.trigger('success');
     await api.likeMatch(matchId);
     const currentMatch = matches.find((match) => match.id === matchId);
     if (!currentMatch) {
@@ -365,6 +486,7 @@ export function AppProvider({ children }: PropsWithChildren) {
       return;
     }
 
+    HapticsService.trigger('light');
     const optimisticId = makeId('msg');
     setConversations((current) =>
       current.map((conversation) => {
@@ -415,11 +537,12 @@ export function AppProvider({ children }: PropsWithChildren) {
   };
 
   const addMoney = async (amount: number) => {
+    HapticsService.trigger('success');
     await api.addMoney(amount);
 
     const transaction: WalletTransaction = {
       id: makeId('txn'),
-      title: 'Added via mock payment',
+      title: 'Added via Mock Enterprise UPI/Card',
       amount,
       createdAt: new Date().toISOString(),
       status: 'completed',
@@ -436,6 +559,7 @@ export function AppProvider({ children }: PropsWithChildren) {
   };
 
   const bookExperience = async (experience: Experience) => {
+    HapticsService.trigger('success');
     await api.createBooking(experience);
 
     const booking: Booking = {
@@ -466,6 +590,7 @@ export function AppProvider({ children }: PropsWithChildren) {
   };
 
   const createTravelBooking = async (payload: TravelBookingPayload) => {
+    HapticsService.trigger('success');
     const confirmation = await api.createTravelBooking(payload);
     await hydrateApp();
     sendLocalNotification(
@@ -476,6 +601,7 @@ export function AppProvider({ children }: PropsWithChildren) {
   };
 
   const createHotelBooking = async (payload: HotelBookingPayload) => {
+    HapticsService.trigger('success');
     const confirmation = await api.createHotelBooking(payload);
     await hydrateApp();
     sendLocalNotification(
@@ -486,6 +612,7 @@ export function AppProvider({ children }: PropsWithChildren) {
   };
 
   const markNotificationRead = async (notificationId: string) => {
+    HapticsService.trigger('selection');
     await api.markNotificationRead(notificationId);
     setNotifications((current) =>
       current.map((notification) =>
@@ -503,6 +630,7 @@ export function AppProvider({ children }: PropsWithChildren) {
   };
 
   const askAssistant = async (prompt: string) => {
+    HapticsService.trigger('light');
     const userMessage: AssistantMessage = {
       id: makeId('assistant-user'),
       role: 'user',
@@ -523,13 +651,17 @@ export function AppProvider({ children }: PropsWithChildren) {
     };
 
     setAssistantMessages((current) => [...current, assistantMessage]);
+    HapticsService.trigger('selection');
   };
 
   const logout = () => {
+    HapticsService.trigger('warning');
     setSession(null);
     setOnboarded(false);
     setOtpRequestedFor(null);
     setOtpChannel(null);
+    SecureStorageService.clearTokens();
+    AsyncStorage.removeItem(OFFLINE_CACHE_KEY).catch(() => {});
     applyBootstrap(mockBootstrap, {
       setFeed,
       setMatches,
@@ -550,6 +682,7 @@ export function AppProvider({ children }: PropsWithChildren) {
   };
 
   const refreshApp = async () => {
+    HapticsService.trigger('selection');
     await hydrateApp();
   };
 
@@ -559,6 +692,13 @@ export function AppProvider({ children }: PropsWithChildren) {
     onboarded,
     otpRequestedFor,
     otpChannel,
+    themeMode,
+    setThemeMode,
+    activeTheme,
+    isBiometricsEnabled,
+    toggleBiometrics,
+    triggerHaptic: HapticsService.trigger,
+    restoreSession,
     feed,
     matches,
     conversations,

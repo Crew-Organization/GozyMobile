@@ -1,10 +1,48 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
+import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming, withSequence, withDelay, Easing } from 'react-native-reanimated';
+import { useEffect } from 'react';
 
 import { ScreenShell } from '@/src/components/screen-shell';
 import { TopBar } from '@/src/components/top-bar';
 import { useSuperAppStore } from '@/src/store/super-app-store';
 import { colors, radius, spacing, typography } from '@/src/theme/tokens';
+
+function PulsingDot({ color }: { color: string }) {
+  const scale = useSharedValue(1);
+  const opacity = useSharedValue(1);
+  
+  useEffect(() => {
+    scale.value = withRepeat(
+      withSequence(
+        withTiming(2, { duration: 1500, easing: Easing.out(Easing.ease) }),
+        withTiming(1, { duration: 0 })
+      ),
+      -1,
+      false
+    );
+    opacity.value = withRepeat(
+      withSequence(
+        withTiming(0, { duration: 1500, easing: Easing.out(Easing.ease) }),
+        withTiming(1, { duration: 0 })
+      ),
+      -1,
+      false
+    );
+  }, []);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+    opacity: opacity.value,
+  }));
+
+  return (
+    <View style={{ width: 14, height: 14, justifyContent: 'center', alignItems: 'center' }}>
+      <Animated.View style={[{ position: 'absolute', width: 14, height: 14, borderRadius: 7, backgroundColor: color }, animatedStyle]} />
+      <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: color }} />
+    </View>
+  );
+}
 
 export default function ShoppingTrackingScreen() {
   const { setShoppingOrderConfirmation, shoppingOrderConfirmation } = useSuperAppStore();
@@ -35,13 +73,16 @@ export default function ShoppingTrackingScreen() {
         <Text style={styles.sectionTitle}>Delivery timeline</Text>
         {shoppingOrderConfirmation.trackingSteps.map((step) => (
           <View key={step.id} style={styles.stepRow}>
-            <View
-              style={[
-                styles.stepDot,
-                step.state === 'active' ? styles.stepDotActive : null,
-                step.state === 'done' ? styles.stepDotDone : null,
-              ]}
-            />
+            {step.state === 'active' ? (
+              <PulsingDot color="#FF3F6C" />
+            ) : (
+              <View
+                style={[
+                  styles.stepDot,
+                  step.state === 'done' ? styles.stepDotDone : null,
+                ]}
+              />
+            )}
             <View style={styles.stepCopy}>
               <Text style={styles.stepTitle}>{step.label}</Text>
               <Text style={styles.stepDetail}>{step.detail}</Text>

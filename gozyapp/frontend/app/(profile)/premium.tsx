@@ -7,6 +7,9 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+
+import { HapticsService } from '@/src/services/secure-storage';
 
 const { width: SW } = Dimensions.get('window');
 
@@ -171,30 +174,42 @@ export default function PremiumScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
 
-        {/* â”€â”€ Hero Banner â”€â”€ */}
-        <LinearGradient colors={['#0D47A1', '#1565C0', '#1976D2']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.heroBanner}>
+        {/* ── Hero Banner (Holographic / Dark Mode) ── */}
+        <Animated.View entering={FadeInDown.springify()} style={[styles.heroBanner, { overflow: 'hidden', borderWidth: 1, borderColor: '#FFD70050', backgroundColor: '#1E1E2C' }]}>
+          <LinearGradient 
+            colors={['#1E1E2C', '#000000', '#2E1F10']} 
+            start={{ x: 0, y: 0 }} 
+            end={{ x: 1, y: 1 }} 
+            style={StyleSheet.absoluteFillObject} 
+          />
+          <LinearGradient 
+            colors={['rgba(255,215,0,0.1)', 'transparent']} 
+            start={{ x: 0.5, y: 0 }} 
+            end={{ x: 0.5, y: 1 }} 
+            style={StyleSheet.absoluteFillObject} 
+          />
           <View style={styles.heroContent}>
             <View style={styles.heroBadgeRow}>
-              <View style={styles.heroBadge}>
-                <MaterialCommunityIcons name="crown" size={12} color="#F59E0B" />
-                <Text style={styles.heroBadgeText}>GOZY PREMIUM</Text>
+              <View style={[styles.heroBadge, { backgroundColor: '#FFD70020' }]}>
+                <MaterialCommunityIcons name="crown" size={12} color="#FFD700" />
+                <Text style={[styles.heroBadgeText, { color: '#FFD700' }]}>GOZY PREMIUM</Text>
               </View>
             </View>
-            <Text style={styles.heroTitle}>Exclusive Benefits{'\n'}Across Travel, Food,{'\n'}Shopping & More!</Text>
+            <Text style={[styles.heroTitle, { color: '#FFFFFF', textShadowColor: 'rgba(255,215,0,0.3)', textShadowOffset: {width: 0, height: 4}, textShadowRadius: 10 }]}>Exclusive Benefits{'\n'}Across Travel, Food,{'\n'}Shopping & More!</Text>
             <View style={styles.heroTagRow}>
               {['More Savings', 'Priority Support', 'Premium Experiences'].map((t) => (
-                <View key={t} style={styles.heroTag}>
-                  <MaterialCommunityIcons name="check-circle" size={11} color="#93C5FD" />
-                  <Text style={styles.heroTagText}>{t}</Text>
+                <View key={t} style={[styles.heroTag, { backgroundColor: 'rgba(255,255,255,0.1)' }]}>
+                  <MaterialCommunityIcons name="check-circle" size={11} color="#FFD700" />
+                  <Text style={[styles.heroTagText, { color: '#FFFFFF' }]}>{t}</Text>
                 </View>
               ))}
             </View>
             <View style={styles.heroActions}>
-              <Pressable style={styles.heroTrialBtn} onPress={() => Alert.alert('Free Trial', 'Starting your 7-day free trial!')}>
-                <Text style={styles.heroTrialBtnText}>Start 7-Day Free Trial</Text>
+              <Pressable style={[styles.heroTrialBtn, { backgroundColor: '#FFD700' }]} onPress={() => { HapticsService.trigger('success'); Alert.alert('Free Trial', 'Starting your 7-day free trial!'); }}>
+                <Text style={[styles.heroTrialBtnText, { color: '#000000' }]}>Start 7-Day Free Trial</Text>
               </Pressable>
-              <Pressable style={styles.heroExploreBtn} onPress={() => {}}>
-                <Text style={styles.heroExploreBtnText}>Explore Benefits</Text>
+              <Pressable style={[styles.heroExploreBtn, { borderColor: '#FFD700', borderWidth: 1, backgroundColor: 'transparent' }]} onPress={() => HapticsService.trigger('selection')}>
+                <Text style={[styles.heroExploreBtnText, { color: '#FFD700' }]}>Explore Benefits</Text>
               </Pressable>
             </View>
           </View>
@@ -222,7 +237,7 @@ export default function PremiumScreen() {
               <Text style={styles.heroSavingsWowText}>Wow! 🎉</Text>
             </View>
           </View>
-        </LinearGradient>
+        </Animated.View>
 
         {/* â”€â”€ Plan Toggle â”€â”€ */}
         <View style={styles.planToggleSection}>
@@ -301,20 +316,22 @@ export default function PremiumScreen() {
             <Pressable onPress={() => Alert.alert('All Benefits', 'View all premium benefits')}><Text style={styles.viewAll}>View All Benefits →</Text></Pressable>
           </View>
           <View style={styles.benefitsGrid}>
-            {benefitSections.map((b) => (
-              <Pressable key={b.label} style={styles.benefitItem} onPress={() => Alert.alert(b.label, b.items.join('\n'))}>
-                <View style={[styles.benefitIcon, { backgroundColor: b.bg }]}>
-                  <MaterialCommunityIcons name={b.icon as any} size={20} color={b.color} />
-                  {b.badge && (
-                    <View style={[styles.benefitBadge, { backgroundColor: b.badge === 'NEW' ? '#10B981' : '#0D47A1' }]}>
-                      <Text style={styles.benefitBadgeText}>{b.badge}</Text>
-                    </View>
-                  )}
-                </View>
-                <Text style={styles.benefitLabel}>{b.label}</Text>
-                <Text style={styles.benefitDesc}>{b.items[0]}, {b.items[1]}, {b.items[2]}</Text>
-                <Text style={styles.benefitExplore}>Explore →</Text>
-              </Pressable>
+            {benefitSections.map((b, index) => (
+              <Animated.View key={b.label} entering={FadeInUp.delay(index * 100).springify()} style={{ width: '48%' }}>
+                <Pressable style={styles.benefitItem} onPress={() => { HapticsService.trigger('selection'); Alert.alert(b.label, b.items.join('\n')); }}>
+                  <View style={[styles.benefitIcon, { backgroundColor: b.bg }]}>
+                    <MaterialCommunityIcons name={b.icon as any} size={20} color={b.color} />
+                    {b.badge && (
+                      <View style={[styles.benefitBadge, { backgroundColor: b.badge === 'NEW' ? '#10B981' : '#0D47A1' }]}>
+                        <Text style={styles.benefitBadgeText}>{b.badge}</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={styles.benefitLabel}>{b.label}</Text>
+                  <Text style={styles.benefitDesc}>{b.items[0]}, {b.items[1]}, {b.items[2]}</Text>
+                  <Text style={styles.benefitExplore}>Explore →</Text>
+                </Pressable>
+              </Animated.View>
             ))}
           </View>
         </View>

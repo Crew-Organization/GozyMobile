@@ -3,6 +3,9 @@ import { StyleSheet, Text, View, SafeAreaView, Pressable, ScrollView, TextInput,
 import { Redirect, router } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import Animated, { useAnimatedStyle, withTiming, useSharedValue } from 'react-native-reanimated';
+import { Feather } from '@expo/vector-icons';
+import { HapticsService } from '@/src/services/secure-storage';
 
 import { useApp } from '@/src/context/app-context';
 import { savedAddresses } from '@/src/lib/commerce-data';
@@ -31,6 +34,36 @@ const upiApps = [
   { id: 'paytm', name: 'Paytm', logo: 'https://cdn.iconscout.com/icon/free/png-256/free-paytm-226448.png' },
   { id: 'amazon', name: 'Amazon Pay', logo: 'https://cdn.iconscout.com/icon/free/png-256/free-amazon-pay-226446.png' },
 ];
+
+function AccordionItem({ title, subtitle, icon, isExpanded, onPress, children }: any) {
+  const height = useSharedValue(isExpanded ? 1 : 0);
+  useEffect(() => { height.value = withTiming(isExpanded ? 1 : 0, { duration: 300 }); }, [isExpanded]);
+  const animatedStyle = useAnimatedStyle(() => ({
+    maxHeight: height.value === 0 ? 0 : 600,
+    opacity: height.value,
+    overflow: 'hidden',
+  }));
+
+  return (
+    <View style={[styles.accordionContainer, isExpanded && { borderColor: '#EF4444', backgroundColor: '#FFF5F5' }]}>
+      <Pressable onPress={() => { HapticsService.trigger('selection'); onPress(); }} style={styles.accordionHeader}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+          <View style={[styles.iconCircle, isExpanded && { backgroundColor: '#FEE2E2' }]}>
+            <MaterialCommunityIcons name={icon} size={22} color={isExpanded ? "#EF4444" : "#64748B"} />
+          </View>
+          <View style={{ marginLeft: 16, flex: 1 }}>
+            <Text style={[styles.accordionTitle, isExpanded && { color: "#EF4444" }]}>{title}</Text>
+            <Text style={styles.accordionSub} numberOfLines={1}>{subtitle}</Text>
+          </View>
+        </View>
+        <Feather name={isExpanded ? 'chevron-up' : 'chevron-down'} size={24} color={isExpanded ? "#EF4444" : "#94A3B8"} />
+      </Pressable>
+      <Animated.View style={[animatedStyle, { backgroundColor: '#F8FAFC' }]}>
+        <View style={{ padding: 20 }}>{children}</View>
+      </Animated.View>
+    </View>
+  );
+}
 
 export default function FoodCheckoutScreen() {
   const { refreshApp } = useApp();
@@ -167,146 +200,121 @@ export default function FoodCheckoutScreen() {
         <Text style={styles.sectionHeading}>Payment Options</Text>
 
         {/* UPI Accordion */}
-        <View style={styles.accordionContainer}>
-           <Pressable style={styles.accordionHeader} onPress={() => setExpandedSection(expandedSection === 'UPI' ? '' : 'UPI')}>
-             <View style={{flexDirection: 'row', alignItems: 'center'}}>
-               <Image source={{uri: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/512px-UPI-Logo-vector.svg.png'}} style={{width: 32, height: 16}} contentFit="contain" />
-               <View style={{marginLeft: 12}}>
-                 <Text style={styles.accordionTitle}>UPI Option</Text>
-                 <Text style={styles.accordionSub}>Pay Directly From Your Bank Account</Text>
-               </View>
-             </View>
-             <MaterialCommunityIcons name={expandedSection === 'UPI' ? "chevron-up" : "chevron-down"} size={24} color="#8E8E93" />
-           </Pressable>
-
-           {expandedSection === 'UPI' && (
-             <View style={styles.accordionContent}>
-                <Text style={{fontSize: 12, fontWeight: '700', color: '#8E8E93', marginBottom: 12}}>Select UPI App</Text>
-                {upiApps.map(app => (
-                  <Pressable key={app.id} onPress={() => setSelectedUpi(app.id)} style={styles.upiRow}>
-                     <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                       <Image source={{uri: app.logo}} style={{width: 24, height: 24, borderRadius: 12}} contentFit="contain" />
-                       <Text style={{fontSize: 13, fontWeight: '700', color: '#333', marginLeft: 12}}>{app.name}</Text>
-                     </View>
-                     <MaterialCommunityIcons name={selectedUpi === app.id ? "radiobox-marked" : "radiobox-blank"} size={20} color={selectedUpi === app.id ? "#0084FF" : "#8E8E93"} />
-                  </Pressable>
-                ))}
-
-                <View style={{backgroundColor: '#F5FAFF', padding: 12, borderRadius: 8, marginTop: 12}}>
-                  <Text style={{fontSize: 10, color: '#0084FF', fontWeight: '600'}}>Amazon Pay UPI credit cards are live. Link your RuPay credit card via UPI right now to avail extra benefits.</Text>
+        <AccordionItem 
+          title="UPI Option" 
+          subtitle="Pay Directly From Your Bank Account" 
+          icon="bank-transfer" 
+          isExpanded={expandedSection === 'UPI'} 
+          onPress={() => setExpandedSection(expandedSection === 'UPI' ? '' : 'UPI')}
+        >
+          <Text style={{fontSize: 12, fontWeight: '700', color: '#8E8E93', marginBottom: 12}}>Select UPI App</Text>
+          {upiApps.map(app => (
+            <Pressable key={app.id} onPress={() => { HapticsService.trigger('selection'); setSelectedUpi(app.id); }} style={styles.upiRow}>
+                <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                  <Image source={{uri: app.logo}} style={{width: 24, height: 24, borderRadius: 12}} contentFit="contain" />
+                  <Text style={{fontSize: 13, fontWeight: '700', color: '#333', marginLeft: 12}}>{app.name}</Text>
                 </View>
-
-                <Pressable style={styles.payBtn} onPress={placeOrder} disabled={isProcessing}>
-                  {isProcessing ? <ActivityIndicator color="#FFF" /> : <Text style={styles.payBtnText}>PAY {formatCurrency(total)}</Text>}
-                </Pressable>
-             </View>
-           )}
-        </View>
+                <MaterialCommunityIcons name={selectedUpi === app.id ? "radiobox-marked" : "radiobox-blank"} size={20} color={selectedUpi === app.id ? "#EF4444" : "#8E8E93"} />
+            </Pressable>
+          ))}
+          <View style={{backgroundColor: '#FFF1F1', padding: 12, borderRadius: 8, marginTop: 12}}>
+            <Text style={{fontSize: 10, color: '#EF4444', fontWeight: '600'}}>Amazon Pay UPI credit cards are live. Link your RuPay credit card via UPI right now to avail extra benefits.</Text>
+          </View>
+          <Pressable style={styles.payBtn} onPress={placeOrder} disabled={isProcessing}>
+            {isProcessing ? <ActivityIndicator color="#FFF" /> : <Text style={styles.payBtnText}>PAY {formatCurrency(total)}</Text>}
+          </Pressable>
+        </AccordionItem>
 
         {/* Credit / Debit Cards Accordion */}
-        <View style={styles.accordionContainer}>
-           <Pressable style={styles.accordionHeader} onPress={() => setExpandedSection(expandedSection === 'CARDS' ? '' : 'CARDS')}>
-             <View style={{flexDirection: 'row', alignItems: 'center'}}>
-               <MaterialCommunityIcons name="credit-card-outline" size={24} color="#333" />
-               <View style={{marginLeft: 12}}>
-                 <Text style={styles.accordionTitle}>Credit/Debit/ATM Cards</Text>
-                 <Text style={styles.accordionSub}>Visa, MasterCard, Amex, RuPay and more</Text>
-               </View>
-             </View>
-             <MaterialCommunityIcons name={expandedSection === 'CARDS' ? "chevron-up" : "chevron-down"} size={24} color="#8E8E93" />
-           </Pressable>
-
-           {expandedSection === 'CARDS' && (
-             <View style={styles.accordionContent}>
-                <View style={styles.inputContainer}>
-                  <Text style={styles.inputLabel}>Enter Card Number</Text>
-                  <TextInput value={cardNumber} onChangeText={setCardNumber} placeholder="XXXX XXXX XXXX XXXX" keyboardType="number-pad" style={styles.inputField} />
-                </View>
-                <View style={{flexDirection: 'row', gap: 12, marginBottom: 20}}>
-                  <View style={[styles.inputContainer, {flex: 1}]}>
-                    <Text style={styles.inputLabel}>MM/YY</Text>
-                    <TextInput value={cardExpiry} onChangeText={setCardExpiry} placeholder="MM/YY" style={styles.inputField} />
-                  </View>
-                  <View style={[styles.inputContainer, {flex: 1}]}>
-                    <Text style={styles.inputLabel}>CVV</Text>
-                    <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                      <TextInput value={cardCvv} onChangeText={setCardCvv} placeholder="XXX" secureTextEntry keyboardType="number-pad" style={[styles.inputField, {flex: 1}]} />
-                      <MaterialCommunityIcons name="credit-card-scan-outline" size={20} color="#8E8E93" />
-                    </View>
-                  </View>
-                </View>
-
-                <Pressable style={styles.payBtn} onPress={placeOrder} disabled={isProcessing}>
-                  {isProcessing ? <ActivityIndicator color="#FFF" /> : <Text style={styles.payBtnText}>PAY {formatCurrency(total)}</Text>}
-                </Pressable>
-             </View>
-           )}
-        </View>
+        <AccordionItem 
+          title="Credit/Debit/ATM Cards" 
+          subtitle="Visa, MasterCard, Amex, RuPay and more" 
+          icon="credit-card-outline" 
+          isExpanded={expandedSection === 'CARDS'} 
+          onPress={() => setExpandedSection(expandedSection === 'CARDS' ? '' : 'CARDS')}
+        >
+          <View style={styles.inputContainer}>
+            <Text style={styles.inputLabel}>Enter Card Number</Text>
+            <TextInput value={cardNumber} onChangeText={setCardNumber} placeholder="XXXX XXXX XXXX XXXX" keyboardType="number-pad" style={styles.inputField} />
+          </View>
+          <View style={{flexDirection: 'row', gap: 12, marginBottom: 20}}>
+            <View style={[styles.inputContainer, {flex: 1}]}>
+              <Text style={styles.inputLabel}>MM/YY</Text>
+              <TextInput value={cardExpiry} onChangeText={setCardExpiry} placeholder="MM/YY" style={styles.inputField} />
+            </View>
+            <View style={[styles.inputContainer, {flex: 1}]}>
+              <Text style={styles.inputLabel}>CVV</Text>
+              <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                <TextInput value={cardCvv} onChangeText={setCardCvv} placeholder="XXX" secureTextEntry keyboardType="number-pad" style={[styles.inputField, {flex: 1}]} />
+                <MaterialCommunityIcons name="credit-card-scan-outline" size={20} color="#8E8E93" />
+              </View>
+            </View>
+          </View>
+          <Pressable style={styles.payBtn} onPress={placeOrder} disabled={isProcessing}>
+            {isProcessing ? <ActivityIndicator color="#FFF" /> : <Text style={styles.payBtnText}>PAY {formatCurrency(total)}</Text>}
+          </Pressable>
+        </AccordionItem>
 
         {/* Net Banking Accordion */}
-        <View style={styles.accordionContainer}>
-           <Pressable style={styles.accordionHeader} onPress={() => setExpandedSection(expandedSection === 'NETBANK' ? '' : 'NETBANK')}>
-             <View style={{flexDirection: 'row', alignItems: 'center'}}>
-               <MaterialCommunityIcons name="bank-outline" size={24} color="#333" />
-               <View style={{marginLeft: 12}}>
-                 <Text style={styles.accordionTitle}>Net Banking</Text>
-                 <Text style={styles.accordionSub}>All major banks available</Text>
-               </View>
-             </View>
-             <MaterialCommunityIcons name={expandedSection === 'NETBANK' ? "chevron-up" : "chevron-down"} size={24} color="#8E8E93" />
-           </Pressable>
+        <AccordionItem 
+          title="Net Banking" 
+          subtitle="All major banks available" 
+          icon="bank-outline" 
+          isExpanded={expandedSection === 'NETBANK'} 
+          onPress={() => setExpandedSection(expandedSection === 'NETBANK' ? '' : 'NETBANK')}
+        >
+          <View style={styles.searchInput}>
+            <MaterialCommunityIcons name="magnify" size={20} color="#8E8E93" />
+            <TextInput placeholder="Search Bank Here" style={{flex: 1, marginLeft: 8}} />
+          </View>
 
-           {expandedSection === 'NETBANK' && (
-             <View style={styles.accordionContent}>
-                <View style={styles.searchInput}>
-                  <MaterialCommunityIcons name="magnify" size={20} color="#8E8E93" />
-                  <TextInput placeholder="Search Bank Here" style={{flex: 1, marginLeft: 8}} />
-                </View>
+          <Text style={{fontSize: 13, fontWeight: '800', color: '#333', marginBottom: 12}}>Popular Banks</Text>
+          <View style={styles.bankList}>
+             {popularBanks.map(bank => (
+               <Pressable key={bank.id} onPress={() => { HapticsService.trigger('selection'); setSelectedBank(bank.id); placeOrder(); }} style={styles.bankRow}>
+                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                    <Image source={{uri: bank.logo}} style={{width: 24, height: 24, borderRadius: 4}} contentFit="contain" />
+                    <Text style={{fontSize: 13, color: '#333', marginLeft: 12}}>{bank.name}</Text>
+                  </View>
+                  <MaterialCommunityIcons name="chevron-right" size={20} color="#8E8E93" />
+               </Pressable>
+             ))}
+          </View>
 
-                <Text style={{fontSize: 13, fontWeight: '800', color: '#333', marginBottom: 12}}>Popular Banks</Text>
-                <View style={styles.bankList}>
-                   {popularBanks.map(bank => (
-                     <Pressable key={bank.id} onPress={() => { setSelectedBank(bank.id); placeOrder(); }} style={styles.bankRow}>
-                        <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                          <Image source={{uri: bank.logo}} style={{width: 24, height: 24, borderRadius: 4}} contentFit="contain" />
-                          <Text style={{fontSize: 13, color: '#333', marginLeft: 12}}>{bank.name}</Text>
-                        </View>
-                        <MaterialCommunityIcons name="chevron-right" size={20} color="#8E8E93" />
-                     </Pressable>
-                   ))}
-                </View>
-
-                <Text style={{fontSize: 13, fontWeight: '800', color: '#333', marginTop: 24, marginBottom: 12}}>All Banks</Text>
-                <View style={styles.bankList}>
-                   {allBanks.map(bank => (
-                     <Pressable key={bank.id} onPress={() => { setSelectedBank(bank.id); placeOrder(); }} style={styles.bankRow}>
-                        <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                          <View style={{width: 24, height: 24, borderRadius: 12, backgroundColor: '#E5E5EA', alignItems: 'center', justifyContent: 'center'}}>
-                            <Text style={{fontSize: 10, fontWeight: '800', color: '#8E8E93'}}>{bank.name.charAt(0)}</Text>
-                          </View>
-                          <Text style={{fontSize: 13, color: '#333', marginLeft: 12}}>{bank.name}</Text>
-                        </View>
-                        <MaterialCommunityIcons name="chevron-right" size={20} color="#8E8E93" />
-                     </Pressable>
-                   ))}
-                </View>
-             </View>
-           )}
-        </View>
+          <Text style={{fontSize: 13, fontWeight: '800', color: '#333', marginTop: 24, marginBottom: 12}}>All Banks</Text>
+          <View style={styles.bankList}>
+             {allBanks.map(bank => (
+               <Pressable key={bank.id} onPress={() => { HapticsService.trigger('selection'); setSelectedBank(bank.id); placeOrder(); }} style={styles.bankRow}>
+                  <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                    <View style={{width: 24, height: 24, borderRadius: 12, backgroundColor: '#E5E5EA', alignItems: 'center', justifyContent: 'center'}}>
+                      <Text style={{fontSize: 10, fontWeight: '800', color: '#8E8E93'}}>{bank.name.charAt(0)}</Text>
+                    </View>
+                    <Text style={{fontSize: 13, color: '#333', marginLeft: 12}}>{bank.name}</Text>
+                  </View>
+                  <MaterialCommunityIcons name="chevron-right" size={20} color="#8E8E93" />
+               </Pressable>
+             ))}
+          </View>
+        </AccordionItem>
 
         {/* Wallets Accordion */}
-        <View style={styles.accordionContainer}>
-           <Pressable style={styles.accordionHeader} onPress={() => setExpandedSection(expandedSection === 'WALLET' ? '' : 'WALLET')}>
-             <View style={{flexDirection: 'row', alignItems: 'center'}}>
-               <MaterialCommunityIcons name="wallet-outline" size={24} color="#333" />
-               <View style={{marginLeft: 12}}>
-                 <Text style={styles.accordionTitle}>Mobile Wallets and Gift Cards</Text>
-                 <Text style={styles.accordionSub}>Amazon Pay, Mobikwik, PayZapp</Text>
-               </View>
-             </View>
-             <MaterialCommunityIcons name={expandedSection === 'WALLET' ? "chevron-up" : "chevron-down"} size={24} color="#8E8E93" />
-           </Pressable>
-        </View>
+        <AccordionItem 
+          title="Mobile Wallets and Gift Cards" 
+          subtitle="Amazon Pay, Mobikwik, PayZapp" 
+          icon="wallet-outline" 
+          isExpanded={expandedSection === 'WALLET'} 
+          onPress={() => setExpandedSection(expandedSection === 'WALLET' ? '' : 'WALLET')}
+        >
+          <View style={styles.bankList}>
+            <Pressable onPress={() => { HapticsService.trigger('selection'); placeOrder(); }} style={styles.bankRow}>
+              <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                <MaterialCommunityIcons name="wallet-giftcard" size={24} color="#8E8E93" />
+                <Text style={{fontSize: 13, color: '#333', marginLeft: 12}}>Paytm Wallet</Text>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={20} color="#8E8E93" />
+            </Pressable>
+          </View>
+        </AccordionItem>
 
         {/* Spacer */}
         <View style={{height: 100}} />

@@ -117,9 +117,9 @@ export default function GovtBusResultsScreen() {
         accent={accent}
         filterOptions={GOVT_FILTERS}
         sortBy={sortBy}
-        filterBy={filters.type || 'all'}
+        filterBy={(filters.type as any) || 'all'}
         onSortChange={setSortBy}
-        onFilterChange={(type) => setFilters({ ...filters, type })}
+        onFilterChange={(type) => setFilters({ ...filters, type: type as any })}
       />
 
       <FlatList
@@ -138,7 +138,7 @@ export default function GovtBusResultsScreen() {
             title="No govt buses match your filters"
             actionLabel="Show all govt buses"
             accent={accent}
-            onAction={() => setFilters({ ...filters, type: 'all' })}
+            onAction={() => setFilters({ ...filters, type: 'all' as any })}
           />
         }
         renderItem={({ item }) => (

@@ -2,11 +2,40 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import Animated, { useAnimatedStyle, withRepeat, withTiming, withSequence, useSharedValue, Easing } from 'react-native-reanimated';
+import { useEffect } from 'react';
 
 import { ScreenShell } from '@/src/components/screen-shell';
 import { TopBar } from '@/src/components/top-bar';
 import { useSuperAppStore } from '@/src/store/super-app-store';
 import { colors, radius, spacing, typography } from '@/src/theme/tokens';
+
+function PulsingDot() {
+  const scale = useSharedValue(1);
+  const opacity = useSharedValue(1);
+
+  useEffect(() => {
+    scale.value = withRepeat(withTiming(1.5, { duration: 1000, easing: Easing.out(Easing.ease) }), -1, false);
+    opacity.value = withRepeat(withTiming(0, { duration: 1000, easing: Easing.out(Easing.ease) }), -1, false);
+  }, []);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+    opacity: opacity.value,
+    position: 'absolute',
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: colors.sky,
+  }));
+
+  return (
+    <View style={{ width: 14, height: 14, justifyContent: 'center', alignItems: 'center', marginTop: 2 }}>
+      <Animated.View style={animatedStyle} />
+      <View style={[styles.stepDot, styles.stepDotActive, { marginTop: 0 }]} />
+    </View>
+  );
+}
 
 export default function FoodTrackingScreen() {
   const { foodOrderConfirmation, setFoodOrderConfirmation } = useSuperAppStore();
@@ -51,13 +80,16 @@ export default function FoodTrackingScreen() {
         <Text style={styles.sectionTitle}>Live status</Text>
         {foodOrderConfirmation.trackingSteps.map((step) => (
           <View key={step.id} style={styles.stepRow}>
-            <View
-              style={[
-                styles.stepDot,
-                step.state === 'active' ? styles.stepDotActive : null,
-                step.state === 'done' ? styles.stepDotDone : null,
-              ]}
-            />
+            {step.state === 'active' ? (
+              <PulsingDot />
+            ) : (
+              <View
+                style={[
+                  styles.stepDot,
+                  step.state === 'done' ? styles.stepDotDone : null,
+                ]}
+              />
+            )}
             <View style={styles.stepCopy}>
               <Text style={styles.stepTitle}>{step.label}</Text>
               <Text style={styles.stepDetail}>{step.detail}</Text>

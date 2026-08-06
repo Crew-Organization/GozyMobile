@@ -7,6 +7,9 @@ import { Image } from "expo-image";
 import { MaterialCommunityIcons, MaterialIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHideChatbotOnScroll } from "@/src/hooks/useHideChatbotOnScroll";
+import Animated, { FadeInDown, FadeInRight, FadeInUp, ZoomIn } from "react-native-reanimated";
+import { HapticsService } from "@/src/services/secure-storage";
+import { BlurView } from "expo-blur";
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 
@@ -106,8 +109,8 @@ function RestaurantScreen({ restaurant, onBack, onNavigateToCheckout }: { restau
     return sum + (item ? item.price * qty : 0);
   }, 0);
 
-  const addItem = (id: string) => { setCart(c => ({ ...c, [id]: (c[id] || 0) + 1 })); };
-  const removeItem = (id: string) => { setCart(c => { const n = { ...c }; if (n[id] > 1) n[id]--; else delete n[id]; return n; }); };
+  const addItem = (id: string) => { HapticsService.trigger('selection'); setCart(c => ({ ...c, [id]: (c[id] || 0) + 1 })); };
+  const removeItem = (id: string) => { HapticsService.trigger('light'); setCart(c => { const n = { ...c }; if (n[id] > 1) n[id]--; else delete n[id]; return n; }); };
 
   // â”€â”€ FILTERING HANDLER (MOCK API EVALUATION) â”€â”€
   const insets = useSafeAreaInsets();
@@ -118,7 +121,7 @@ function RestaurantScreen({ restaurant, onBack, onNavigateToCheckout }: { restau
 
   return (
     <View style={[styles.container, { maxWidth: 430, alignSelf: 'center', width: '100%' }]}>
-      <View style={[styles.detailHeader, { paddingTop: Math.max(insets.top, 12) }]}>
+      <BlurView intensity={80} tint="light" style={[styles.detailHeader, { paddingTop: Math.max(insets.top, 12), position: 'absolute', top: 0, left: 0, right: 0, zIndex: 100 }]}>
         <Pressable onPress={onBack} style={styles.backBtnNative}>
           <MaterialCommunityIcons name="chevron-left" size={26} color="#334155" />
         </Pressable>
@@ -143,9 +146,9 @@ function RestaurantScreen({ restaurant, onBack, onNavigateToCheckout }: { restau
         <Pressable style={styles.headerIconButton}>
           <MaterialCommunityIcons name="menu" size={22} color="#334155" />
         </Pressable>
-      </View>
+      </BlurView>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 140 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 140, paddingTop: insets.top + 70 }}>
         <View style={{ paddingHorizontal: 16, paddingTop: 14 }}>
           <View style={styles.detailMetaContainerRow}>
             <Text style={styles.detailRestTitle}>{restaurant.title}</Text>
@@ -686,9 +689,9 @@ export default function FoodDeliveryApp() {
         </Pressable>
 
         {/* Quick Collections Categories Module */}
-        <View style={styles.categoriesSection}>
+        <Animated.View entering={FadeInRight.duration(500).springify()} style={styles.categoriesSection}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoriesScroll}>
-            <Pressable onPress={() => setCurrentScreen("cuisines")} style={styles.mealsBlock}>
+            <Pressable onPress={() => { HapticsService.trigger('selection'); setCurrentScreen("cuisines"); }} style={styles.mealsBlock}>
               <View style={styles.mealsCard}>
                 <Text style={styles.mealsEyebrow}>MEALS UNDER</Text>
                 <Text style={styles.mealsPrice}>₹250</Text>
@@ -696,15 +699,17 @@ export default function FoodDeliveryApp() {
               </View>
             </Pressable>
 
-            {CATEGORIES.map(cat => (
-              <Pressable key={cat.id} style={styles.categoryPill} onPress={() => setCurrentScreen("cuisines")}>
-                <Image source={{ uri: cat.image }} style={styles.categoryImg} />
-                <Text style={[styles.categoryLabel, activeCategory === cat.id && styles.categoryLabelActive]}>{cat.label}</Text>
-                {activeCategory === cat.id && <View style={styles.categoryIndicator} />}
-              </Pressable>
+            {CATEGORIES.map((cat, index) => (
+              <Animated.View key={cat.id} entering={FadeInRight.delay(index * 100).duration(400)}>
+                <Pressable style={styles.categoryPill} onPress={() => { HapticsService.trigger('selection'); setActiveCategory(cat.id); setCurrentScreen("cuisines"); }}>
+                  <Image source={{ uri: cat.image }} style={styles.categoryImg} />
+                  <Text style={[styles.categoryLabel, activeCategory === cat.id && styles.categoryLabelActive]}>{cat.label}</Text>
+                  {activeCategory === cat.id && <View style={styles.categoryIndicator} />}
+                </Pressable>
+              </Animated.View>
             ))}
           </ScrollView>
-        </View>
+        </Animated.View>
 
         {/* Horizontal Action Fast Trigger Custom Filter badged buttons rows array maps */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickFiltersScroll}>
@@ -805,13 +810,13 @@ export default function FoodDeliveryApp() {
             </View>
           ) : (
             filteredRestaurants.map((rest, index) => (
-              <View key={rest.id}>
+              <Animated.View key={rest.id} entering={FadeInDown.delay(index * 150).springify()}>
                 {index === 4 && (
                   <View style={styles.moreRestaurantsDivider}>
                     <Text style={styles.moreRestaurantsText}>More restaurants</Text>
                   </View>
                 )}
-                <Pressable onPress={() => setSelectedRestaurant(rest)} style={styles.largeRestCard}>
+                <Pressable onPress={() => { HapticsService.trigger('selection'); setSelectedRestaurant(rest); }} style={styles.largeRestCard}>
                   <View style={styles.largeRestImgWrap}>
                     <Image source={{ uri: rest.image }} style={styles.largeRestImg} contentFit="cover" />
                     <View style={styles.largeRestTopRow}>
@@ -871,7 +876,7 @@ export default function FoodDeliveryApp() {
                     )}
                   </View>
                 </Pressable>
-              </View>
+              </Animated.View>
             ))
           )}
         </View>

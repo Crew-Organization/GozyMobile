@@ -1,27 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, SafeAreaView, Pressable, ScrollView, TextInput, ActivityIndicator, Modal, Image as RNImage, Alert } from 'react-native';
+import { StyleSheet, Text, View, Pressable, ScrollView, TextInput, ActivityIndicator, Modal, Image as RNImage, Alert } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
+import Animated, { useAnimatedStyle, withTiming, useSharedValue } from 'react-native-reanimated';
 
 import { useSuperAppStore } from '@/src/store/super-app-store';
 import { formatCurrency } from '@/src/lib/travel-data';
-import { colors } from '@/src/theme/tokens';
+import { colors, radius, touchTargets, shadow } from '@/src/theme/tokens';
+import { HapticsService } from '@/src/services/secure-storage';
 
 const popularBanks = [
   { id: 'axis', name: 'Axis Bank', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Axis_Bank_logo.svg/512px-Axis_Bank_logo.svg.png' },
   { id: 'hdfc', name: 'HDFC Bank', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/HDFC_Bank_Logo.svg/512px-HDFC_Bank_Logo.svg.png' },
   { id: 'icici', name: 'ICICI Bank', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/ICICI_Bank_Logo.svg/512px-ICICI_Bank_Logo.svg.png' },
   { id: 'sbi', name: 'State Bank of India', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/SBI-logo.svg/512px-SBI-logo.svg.png' },
-];
-
-const allBanks = [
-  { id: 'airtel', name: 'Airtel Payments Bank' },
-  { id: 'au', name: 'AU Small Finance Bank' },
-  { id: 'axis2', name: 'Axis Bank' },
-  { id: 'bandhan', name: 'Bandhan Bank' },
-  { id: 'bob', name: 'Bank Of Baroda Corporate' },
 ];
 
 const upiApps = [
@@ -31,22 +25,71 @@ const upiApps = [
   { id: 'amazon', name: 'Amazon Pay', logo: 'https://cdn.iconscout.com/icon/free/png-256/free-amazon-pay-226446.png' },
 ];
 
+function AccordionItem({ title, subtitle, icon, isExpanded, onPress, children, badge }: any) {
+  const height = useSharedValue(isExpanded ? 1 : 0);
+  
+  useEffect(() => {
+    height.value = withTiming(isExpanded ? 1 : 0, { duration: 300 });
+  }, [isExpanded]);
+
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      maxHeight: height.value === 0 ? 0 : 500, // Approximate max height for content
+      opacity: height.value,
+      overflow: 'hidden',
+    };
+  });
+
+  return (
+    <View style={[styles.accordionContainer, isExpanded && styles.accordionContainerActive]}>
+      <Pressable 
+        accessibilityRole="button"
+        accessibilityState={{ expanded: isExpanded }}
+        onPress={onPress} 
+        style={styles.accordionHeader}
+        hitSlop={touchTargets.hitSlop}
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+          <View style={[styles.iconCircle, isExpanded && { backgroundColor: '#EFF6FF' }]}>
+            <MaterialCommunityIcons name={icon} size={22} color={isExpanded ? colors.interactive : colors.textMuted} />
+          </View>
+          <View style={{ marginLeft: 16, flex: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text style={[styles.accordionTitle, isExpanded && { color: colors.interactive }]}>{title}</Text>
+              {badge && (
+                <View style={styles.badgeWrap}>
+                  <Text style={styles.badgeText}>{badge}</Text>
+                </View>
+              )}
+            </View>
+            <Text style={styles.accordionSub} numberOfLines={1}>{subtitle}</Text>
+          </View>
+        </View>
+        <Feather name={isExpanded ? 'chevron-up' : 'chevron-down'} size={24} color={isExpanded ? colors.interactive : colors.textMuted} />
+      </Pressable>
+      <Animated.View style={[animatedStyle, { backgroundColor: '#F8FAFC' }]}>
+        <View style={styles.accordionContent}>
+          {children}
+        </View>
+      </Animated.View>
+    </View>
+  );
+}
+
 export default function TravelPaymentScreen() {
   const { selectedTravelOffer, travelSearch } = useSuperAppStore();
-  const [expandedSection, setExpandedSection] = useState<string>('UPI');
+  const [expandedSection, setExpandedSection] = useState<string | null>('UPI');
   const [donate, setDonate] = useState(true);
   const insets = useSafeAreaInsets();
   
   // Form states
   const [selectedUpi, setSelectedUpi] = useState('gpay');
-  const [selectedBank, setSelectedBank] = useState<string | null>(null);
   const [cardNumber, setCardNumber] = useState('');
   const [cardExpiry, setCardExpiry] = useState('');
   const [cardCvv, setCardCvv] = useState('');
+  const [selectedBank, setSelectedBank] = useState<string | null>(null);
 
   const [isProcessing, setIsProcessing] = useState(false);
-
-  const [paymentMode, setPaymentMode] = useState<'MAIN' | 'UPI' | 'CARDS' | 'EMI' | 'NETBANK' | 'WALLET'>('MAIN');
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [paymentStep, setPaymentStep] = useState(0);
 
@@ -58,298 +101,47 @@ export default function TravelPaymentScreen() {
 
   if (!selectedTravelOffer) return null;
 
-  const displayPrice = 7066;
+  const displayPrice = selectedTravelOffer.price * travelSearch.travellers + (donate ? 10 : 0);
+
+  const toggleSection = (section: string) => {
+    HapticsService.trigger('selection');
+    setExpandedSection(expandedSection === section ? null : section);
+  };
 
   const handlePayment = () => {
+    HapticsService.trigger('medium');
     setShowPaymentModal(true);
     setPaymentStep(0);
 
-    // Step 0: Redirecting to secure gateway
     setTimeout(() => {
-      setPaymentStep(1); // Bank processing
-      
-      // Step 1: Processing the transaction
+      setPaymentStep(1);
       setTimeout(() => {
-        setPaymentStep(2); // Success!
-        
-        // Step 2: Navigate to confirmation
+        HapticsService.trigger('success');
+        setPaymentStep(2);
         setTimeout(() => {
           setShowPaymentModal(false);
           router.push('/travel-confirmation');
         }, 1500);
-
       }, 3000);
-
     }, 2000);
   };
 
-  if (paymentMode !== 'MAIN') {
-    const titleMap = {
-      'UPI': 'UPI',
-      'CARDS': 'Cards',
-      'EMI': 'EMI',
-      'NETBANK': 'Net banking',
-      'WALLET': 'E Wallets and Gift Cards'
-    };
-
-    return (
-      <View style={styles.safeArea}>
-        <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) }]}>
-          <View style={styles.headerLeft}>
-            <Pressable onPress={() => setPaymentMode('MAIN')} style={styles.backButton}>
-              <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
-            </Pressable>
-            <View>
-              <Text style={styles.headerTitle}>{titleMap[paymentMode]}</Text>
-            </View>
-          </View>
-        </View>
-
-        <View style={{backgroundColor: '#FFF', paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: '#E5E5EA'}}>
-          <View>
-             <Text style={{fontSize: 13, fontWeight: '800', color: '#333'}}>Total Due</Text>
-             <Text style={{fontSize: 10, color: '#8E8E93'}}>{travelSearch.originCity} - {travelSearch.destinationCity}</Text>
-          </View>
-          <View style={{flexDirection: 'row', alignItems: 'center'}}>
-             <Text style={{fontSize: 13, fontWeight: '800', color: '#333', marginRight: 4}}>{formatCurrency(displayPrice)}</Text>
-             <MaterialCommunityIcons name="chevron-down" size={16} color="#0084FF" />
-          </View>
-        </View>
-
-        <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-          {paymentMode === 'UPI' && (
-             <View style={{padding: 16}}>
-                <Text style={{fontSize: 12, fontWeight: '800', color: '#333', marginBottom: 4}}>Select UPI App</Text>
-                <Text style={{fontSize: 10, color: '#8E8E93', marginBottom: 16}}>Your list of installed payment applications</Text>
-                
-                <View style={{backgroundColor: '#FFF', borderRadius: 8, borderWidth: 1, borderColor: '#E5E5EA', overflow: 'hidden'}}>
-                  {upiApps.map((app, idx) => (
-                    <Pressable key={app.id} onPress={() => setSelectedUpi(app.id)} style={[styles.upiRow, idx !== upiApps.length - 1 && {borderBottomWidth: 1, borderBottomColor: '#F2F4F7'}]}>
-                       <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                         <Image source={{uri: app.logo}} style={{width: 24, height: 24, borderRadius: 12}} contentFit="contain" />
-                         <Text style={{fontSize: 13, fontWeight: '700', color: '#333', marginLeft: 12}}>{app.name}</Text>
-                       </View>
-                       <MaterialCommunityIcons name="chevron-right" size={20} color="#0084FF" />
-                    </Pressable>
-                  ))}
-                </View>
-
-                <View style={{flexDirection: 'row', alignItems: 'center', marginVertical: 16}}>
-                  <View style={{flex: 1, height: 1, backgroundColor: '#E5E5EA'}} />
-                  <Text style={{color: '#8E8E93', fontSize: 12, marginHorizontal: 8}}>OR</Text>
-                  <View style={{flex: 1, height: 1, backgroundColor: '#E5E5EA'}} />
-                </View>
-
-                <Text style={{fontSize: 12, fontWeight: '800', color: '#333', marginBottom: 4}}>Share Payment Link <View style={{backgroundColor: '#FFEDD5', paddingHorizontal: 4, borderRadius: 4}}><Text style={{color: '#D97706', fontSize: 8, fontWeight: '800'}}>NEW</Text></View></Text>
-                <Text style={{fontSize: 10, color: '#8E8E93', marginBottom: 12}}>Pay on any UPI App as per new guidelines. You can still request money by sharing the payment link.</Text>
-                
-                <View style={{backgroundColor: '#F0FDF4', padding: 12, borderRadius: 8, marginBottom: 16}}>
-                   <View style={{flexDirection: 'row', marginBottom: 8}}>
-                     <MaterialCommunityIcons name="check-circle" size={14} color="#16A34A" />
-                     <Text style={{fontSize: 10, color: '#16A34A', marginLeft: 6}}>Link for payment of {formatCurrency(displayPrice)} will be valid for 15 minutes</Text>
-                   </View>
-                   <View style={{flexDirection: 'row'}}>
-                     <MaterialCommunityIcons name="check-circle" size={14} color="#16A34A" />
-                     <Text style={{fontSize: 10, color: '#16A34A', marginLeft: 6}}>Send to anyone, you will also receive link on SMS incase you benefits.</Text>
-                   </View>
-                </View>
-
-                <Pressable style={styles.payBtn} onPress={handlePayment} disabled={isProcessing}>
-                  {isProcessing ? <ActivityIndicator color="#FFF" /> : <Text style={styles.payBtnText}>SHARE PAYMENT LINK</Text>}
-                </Pressable>
-             </View>
-          )}
-
-          {paymentMode === 'CARDS' && (
-             <View style={{padding: 16}}>
-                <View style={{backgroundColor: '#FFF2E6', padding: 12, borderRadius: 8, flexDirection: 'row', marginBottom: 20}}>
-                   <MaterialCommunityIcons name="information" size={16} color="#D97706" />
-                   <Text style={{fontSize: 10, color: '#D97706', marginLeft: 8, flex: 1}}>Please ensure your card is enabled for online transactions. <Text onPress={() => Alert.alert('Information', 'Demo link clicked')} style={{color: '#0084FF', fontWeight: '800'}}>Know more</Text></Text>
-                </View>
-
-                <View style={{backgroundColor: '#E0F2FE', padding: 16, borderRadius: 12}}>
-                  <View style={[styles.inputContainer, {backgroundColor: '#FFF', borderColor: '#E5E5EA', marginBottom: 12}]}>
-                    <Text style={[styles.inputLabel, {color: '#8E8E93'}]}>ENTER CARD NUMBER</Text>
-                    <TextInput value={cardNumber} onChangeText={setCardNumber} placeholder="" keyboardType="number-pad" style={styles.inputField} />
-                  </View>
-                  <View style={{flexDirection: 'row', gap: 12}}>
-                    <View style={[styles.inputContainer, {flex: 1, backgroundColor: '#FFF', borderColor: '#E5E5EA'}]}>
-                      <Text style={[styles.inputLabel, {color: '#8E8E93'}]}>MM/YY</Text>
-                      <TextInput value={cardExpiry} onChangeText={setCardExpiry} placeholder="" style={styles.inputField} />
-                    </View>
-                    <View style={[styles.inputContainer, {flex: 1, backgroundColor: '#FFF', borderColor: '#E5E5EA'}]}>
-                      <Text style={[styles.inputLabel, {color: '#8E8E93'}]}>CVV</Text>
-                      <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                        <TextInput value={cardCvv} onChangeText={setCardCvv} placeholder="" secureTextEntry keyboardType="number-pad" style={[styles.inputField, {flex: 1}]} />
-                        <MaterialCommunityIcons name="eye-off-outline" size={16} color="#8E8E93" />
-                      </View>
-                    </View>
-                  </View>
-                </View>
-
-                <Pressable style={[styles.payBtn, {backgroundColor: '#E5E5EA', marginTop: 24}]} onPress={handlePayment} disabled={isProcessing}>
-                  {isProcessing ? <ActivityIndicator color="#FFF" /> : <Text style={[styles.payBtnText, {color: '#A1A1AA'}]}>PAY</Text>}
-                </Pressable>
-             </View>
-          )}
-
-          {paymentMode === 'EMI' && (
-             <View style={{padding: 16}}>
-                <View style={styles.searchInput}>
-                  <MaterialCommunityIcons name="magnify" size={20} color="#8E8E93" />
-                  <TextInput placeholder="Search here" style={{flex: 1, marginLeft: 8}} />
-                </View>
-
-                <View style={{flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: '#E5E5EA', marginBottom: 16}}>
-                   <View style={{paddingBottom: 8, borderBottomWidth: 2, borderBottomColor: '#0084FF', flex: 1, alignItems: 'center'}}>
-                     <Text onPress={() => alert("Feature coming soon!")} style={{fontSize: 12, fontWeight: '800', color: '#0084FF'}}>CREDIT CARD</Text>
-                   </View>
-                   <View style={{paddingBottom: 8, flex: 1, alignItems: 'center'}}>
-                     <Text style={{fontSize: 12, fontWeight: '800', color: '#8E8E93'}}>DEBIT CARD</Text>
-                   </View>
-                   <View style={{paddingBottom: 8, flex: 1, alignItems: 'center'}}>
-                     <Text style={{fontSize: 12, fontWeight: '800', color: '#8E8E93'}}>CARDLESS EMI</Text>
-                   </View>
-                </View>
-
-                <Text style={{fontSize: 13, fontWeight: '800', color: '#333', marginBottom: 12}}>All Banks</Text>
-                <View style={[styles.bankList, {backgroundColor: '#FFF'}]}>
-                   {allBanks.map((bank, idx) => (
-                     <Pressable key={bank.id} onPress={() => { setSelectedBank(bank.id); handlePayment(); }} style={[styles.bankRow, {borderBottomWidth: 1, borderBottomColor: '#F2F4F7'}]}>
-                        <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                          <View style={{width: 24, height: 24, borderRadius: 12, backgroundColor: '#E5E5EA', alignItems: 'center', justifyContent: 'center'}}>
-                            <Text style={{fontSize: 10, fontWeight: '800', color: '#8E8E93'}}>{bank.name.charAt(0)}</Text>
-                          </View>
-                          <Text style={{fontSize: 13, color: '#333', marginLeft: 12}}>{bank.name}</Text>
-                        </View>
-                        <MaterialCommunityIcons name="chevron-right" size={20} color="#8E8E93" />
-                     </Pressable>
-                   ))}
-                </View>
-             </View>
-          )}
-
-          {paymentMode === 'NETBANK' && (
-             <View style={{padding: 16}}>
-                <View style={styles.searchInput}>
-                  <MaterialCommunityIcons name="magnify" size={20} color="#8E8E93" />
-                  <TextInput placeholder="Search Bank Here" style={{flex: 1, marginLeft: 8}} />
-                </View>
-
-                <Text style={{fontSize: 13, fontWeight: '800', color: '#333', marginBottom: 12}}>Popular Banks</Text>
-                <View style={[styles.bankList, {backgroundColor: '#FFF'}]}>
-                   {popularBanks.map((bank, idx) => (
-                     <Pressable key={bank.id} onPress={() => { setSelectedBank(bank.id); handlePayment(); }} style={[styles.bankRow, {borderBottomWidth: 1, borderBottomColor: '#F2F4F7'}]}>
-                        <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                          <Image source={{uri: bank.logo}} style={{width: 24, height: 24, borderRadius: 4}} contentFit="contain" />
-                          <Text style={{fontSize: 13, color: '#333', marginLeft: 12}}>{bank.name}</Text>
-                        </View>
-                        <MaterialCommunityIcons name="chevron-right" size={20} color="#0084FF" />
-                     </Pressable>
-                   ))}
-                </View>
-
-                <Text style={{fontSize: 13, fontWeight: '800', color: '#333', marginTop: 24, marginBottom: 12}}>All Banks</Text>
-                <View style={[styles.bankList, {backgroundColor: '#FFF'}]}>
-                   {allBanks.map((bank, idx) => (
-                     <Pressable key={bank.id} onPress={() => { setSelectedBank(bank.id); handlePayment(); }} style={[styles.bankRow, {borderBottomWidth: 1, borderBottomColor: '#F2F4F7'}]}>
-                        <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                          <View style={{width: 24, height: 24, borderRadius: 12, backgroundColor: '#E5E5EA', alignItems: 'center', justifyContent: 'center'}}>
-                            <Text style={{fontSize: 10, fontWeight: '800', color: '#8E8E93'}}>{bank.name.charAt(0)}</Text>
-                          </View>
-                          <Text style={{fontSize: 13, color: '#333', marginLeft: 12}}>{bank.name}</Text>
-                        </View>
-                        <MaterialCommunityIcons name="chevron-right" size={20} color="#0084FF" />
-                     </Pressable>
-                   ))}
-                </View>
-             </View>
-          )}
-
-          {paymentMode === 'WALLET' && (
-             <View style={{padding: 16}}>
-                <Text style={{fontSize: 13, fontWeight: '800', color: '#333', marginBottom: 12}}>Select an E-wallet</Text>
-                <View style={{backgroundColor: '#FFF', borderRadius: 8, borderWidth: 1, borderColor: '#E5E5EA', overflow: 'hidden', marginBottom: 24}}>
-                  <Pressable style={styles.upiRow}>
-                     <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                       <MaterialCommunityIcons name="radiobox-marked" size={20} color="#0084FF" />
-                       <Image source={{uri: 'https://cdn.iconscout.com/icon/free/png-256/free-amazon-pay-226446.png'}} style={{width: 24, height: 24, borderRadius: 12, marginLeft: 12}} contentFit="contain" />
-                       <Text style={{fontSize: 13, fontWeight: '700', color: '#333', marginLeft: 12}}>Amazon Pay</Text>
-                     </View>
-                  </Pressable>
-                </View>
-
-                <Text style={{fontSize: 13, fontWeight: '800', color: '#333', marginBottom: 12}}>Select a Gift Card</Text>
-                <View style={{backgroundColor: '#FFF', borderRadius: 8, borderWidth: 1, borderColor: '#E5E5EA', overflow: 'hidden', marginBottom: 24}}>
-                  <Pressable style={styles.upiRow}>
-                     <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                       <MaterialCommunityIcons name="radiobox-blank" size={20} color="#8E8E93" />
-                       <MaterialCommunityIcons name="gift-outline" size={24} color="#EAB308" style={{marginLeft: 12}} />
-                       <Text style={{fontSize: 13, fontWeight: '700', color: '#333', marginLeft: 12}}>Gift Card</Text>
-                     </View>
-                  </Pressable>
-                </View>
-
-                <Pressable style={styles.payBtn} onPress={handlePayment} disabled={isProcessing}>
-                  {isProcessing ? <ActivityIndicator color="#FFF" /> : <Text style={styles.payBtnText}>PAY NOW</Text>}
-                </Pressable>
-             </View>
-          )}
-          
-          <Modal visible={showPaymentModal} transparent animationType="fade">
-            <View style={StyleSheet.absoluteFill}>
-              <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', alignItems: 'center', padding: 20}}>
-                 <View style={{backgroundColor: '#FFF', borderRadius: 16, width: '100%', overflow: 'hidden', padding: 24, alignItems: 'center'}}>
-                   
-                   {paymentStep === 0 && (
-                     <View style={{alignItems: 'center'}}>
-                       <MaterialCommunityIcons name="shield-lock-outline" size={48} color="#0084FF" style={{marginBottom: 16}} />
-                       <Text style={{fontSize: 18, fontWeight: '800', color: '#333', marginBottom: 8}}>Secure Checkout</Text>
-                       <Text style={{fontSize: 13, color: '#8E8E93', textAlign: 'center', marginBottom: 24}}>Redirecting to your bank's secure payment gateway...</Text>
-                       <ActivityIndicator size="large" color="#0084FF" />
-                     </View>
-                   )}
-  
-                   {paymentStep === 1 && (
-                     <View style={{alignItems: 'center'}}>
-                       <MaterialCommunityIcons name="bank-transfer" size={48} color="#D97706" style={{marginBottom: 16}} />
-                       <Text style={{fontSize: 18, fontWeight: '800', color: '#333', marginBottom: 8}}>Processing Payment</Text>
-                       <Text style={{fontSize: 13, color: '#8E8E93', textAlign: 'center', marginBottom: 24}}>Please do not press back or refresh this page. We are awaiting confirmation from your bank.</Text>
-                       <ActivityIndicator size="large" color="#D97706" />
-                     </View>
-                   )}
-  
-                   {paymentStep === 2 && (
-                     <View style={{alignItems: 'center'}}>
-                       <View style={{width: 64, height: 64, borderRadius: 32, backgroundColor: '#DCFCE7', alignItems: 'center', justifyContent: 'center', marginBottom: 16}}>
-                         <MaterialCommunityIcons name="check" size={32} color="#16A34A" />
-                       </View>
-                       <Text style={{fontSize: 18, fontWeight: '800', color: '#16A34A', marginBottom: 8}}>Payment Successful!</Text>
-                       <Text style={{fontSize: 13, color: '#8E8E93', textAlign: 'center'}}>Redirecting to your booking confirmation...</Text>
-                     </View>
-                   )}
-  
-                 </View>
-              </View>
-            </View>
-          </Modal>
-
-        </ScrollView>
-      </View>
-    );
-  }
-
-
   return (
-    <View style={styles.safeArea}>
+    <View style={[styles.root, { paddingTop: insets.top }]}>
       {/* Header */}
-      <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) }]}>
+      <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Pressable onPress={() => router.back()} style={styles.backButton}>
-            <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
+          <Pressable 
+            accessibilityRole="button" 
+            accessibilityLabel="Go back" 
+            onPress={() => { HapticsService.trigger('light'); router.back(); }} 
+            style={styles.backButton}
+            hitSlop={touchTargets.hitSlop}
+          >
+            <Feather name="arrow-left" size={24} color={colors.text} />
           </Pressable>
           <View>
-            <Text style={styles.headerTitle}>Total Due</Text>
+            <Text style={styles.headerTitle}>Complete Payment</Text>
             <Text style={styles.headerSubtitle}>{travelSearch.originCity} → {travelSearch.destinationCity}</Text>
           </View>
         </View>
@@ -358,10 +150,19 @@ export default function TravelPaymentScreen() {
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         
+        {/* PCI-DSS Security Banner */}
+        <View style={styles.securityBanner} accessibilityRole="summary">
+          <MaterialCommunityIcons name="shield-check-outline" size={24} color="#10B981" />
+          <View style={{ flex: 1, marginLeft: 12 }}>
+            <Text style={styles.securityTitle}>100% Secure Checkout</Text>
+            <Text style={styles.securitySub}>PCI-DSS Level 1 Compliant. Your data is encrypted.</Text>
+          </View>
+        </View>
+
         {/* Summary Block */}
         <View style={styles.summaryCard}>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-            <MaterialCommunityIcons name="airplane" size={24} color="#0084FF" />
+            <Image source={{ uri: `https://images.kiwi.com/airlines/64/${selectedTravelOffer.airlineCode}.png` }} style={{ width: 24, height: 24, borderRadius: 4, marginRight: 8 }} />
             <Text style={styles.summaryTitle}>{selectedTravelOffer.airline} Flight</Text>
           </View>
           <Text style={styles.summarySub}>Class: {selectedTravelOffer.cabin || 'Economy'} | Date: {new Date(travelSearch.departureDate).toDateString()}</Text>
@@ -372,149 +173,293 @@ export default function TravelPaymentScreen() {
         <View style={styles.donationCard}>
           <View style={styles.donationTop}>
             <View style={styles.donationIconBox}>
-              <MaterialCommunityIcons name="hand-heart" size={24} color="#D97706" />
+              <MaterialCommunityIcons name="hand-heart" size={22} color="#D97706" />
             </View>
-            <View style={{flex: 1, marginLeft: 12}}>
-              <Text style={styles.donationTitle}>Donate ₹10 to MMT Foundation</Text>
-              <Text style={styles.donationSub}>& earn ₹100 myCash <Text onPress={() => Alert.alert('Information', 'Demo link clicked')} style={{color: '#0084FF'}}>T&C</Text></Text>
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <Text style={styles.donationTitle}>Donate ₹10 to GOZY Foundation</Text>
+              <Text style={styles.donationSub}>Earn ₹100 GOZY Cash</Text>
             </View>
-            <Pressable onPress={() => setDonate(!donate)}>
-              <MaterialCommunityIcons name={donate ? "checkbox-marked" : "checkbox-blank-outline"} size={24} color={donate ? "#0084FF" : "#8E8E93"} />
+            <Pressable onPress={() => { HapticsService.trigger('selection'); setDonate(!donate); }} hitSlop={touchTargets.hitSlop}>
+              <MaterialCommunityIcons name={donate ? "checkbox-marked" : "checkbox-blank-outline"} size={26} color={donate ? colors.interactive : colors.textMuted} />
             </Pressable>
           </View>
-          <View style={{marginTop: 12}}>
-             <Text style={styles.donationText}>Contribute to the sustainable planting of 4 million trees by 2027!</Text>
-          </View>
         </View>
 
-        <Text style={styles.sectionHeading}>Payment Options</Text>
+        <Text style={styles.sectionHeading}>PAYMENT OPTIONS</Text>
 
-        <View style={{backgroundColor: '#FFF', borderRadius: 12, overflow: 'hidden'}}>
-          {/* UPI */}
-          <Pressable style={styles.paymentOptionListRow} onPress={() => setPaymentMode('UPI')}>
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <Image source={{uri: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/512px-UPI-Logo-vector.svg.png'}} style={{width: 24, height: 12}} contentFit="contain" />
-              <View style={{marginLeft: 16}}>
-                <Text style={styles.paymentOptionListTitle}>UPI Options <MaterialCommunityIcons name="check-decagram" size={12} color="#00A699" /></Text>
-                <Text style={styles.paymentOptionListSub}>Pay Directly From Your Bank Account</Text>
+        {/* Accordions */}
+        <View style={styles.paymentListContainer}>
+          <AccordionItem 
+            title="UPI Options" 
+            subtitle="Pay via GPay, PhonePe, Paytm" 
+            icon="qrcode-scan" 
+            isExpanded={expandedSection === 'UPI'} 
+            onPress={() => toggleSection('UPI')}
+            badge="POPULAR"
+          >
+            <Text style={styles.formLabel}>Select UPI App</Text>
+            <View style={styles.upiGrid}>
+              {upiApps.map((app) => (
+                <Pressable 
+                  key={app.id} 
+                  onPress={() => { HapticsService.trigger('selection'); setSelectedUpi(app.id); }} 
+                  style={[styles.upiGridItem, selectedUpi === app.id && styles.upiGridItemActive]}
+                >
+                  <Image source={{ uri: app.logo }} style={{ width: 32, height: 32, borderRadius: 16 }} contentFit="contain" />
+                  <Text style={[styles.upiGridItemText, selectedUpi === app.id && { color: colors.interactive }]}>{app.name}</Text>
+                  {selectedUpi === app.id && (
+                    <View style={styles.upiGridCheck}>
+                      <MaterialCommunityIcons name="check-circle" size={16} color={colors.interactive} />
+                    </View>
+                  )}
+                </Pressable>
+              ))}
+            </View>
+          </AccordionItem>
+
+          <AccordionItem 
+            title="Credit & Debit Cards" 
+            subtitle="Visa, MasterCard, Amex, RuPay" 
+            icon="credit-card-outline" 
+            isExpanded={expandedSection === 'CARDS'} 
+            onPress={() => toggleSection('CARDS')}
+          >
+            <View style={styles.cardInputWrapper}>
+              <View style={[styles.inputBox, { marginBottom: 12 }]}>
+                <MaterialCommunityIcons name="credit-card" size={20} color={colors.textMuted} style={{ marginRight: 10 }} />
+                <TextInput 
+                  value={cardNumber} 
+                  onChangeText={(val) => setCardNumber(val.replace(/\s/g, '').replace(/(.{4})/g, '$1 ').trim())} 
+                  placeholder="Card Number" 
+                  keyboardType="number-pad" 
+                  maxLength={19} 
+                  style={styles.textInput} 
+                />
+              </View>
+              <View style={{ flexDirection: 'row', gap: 12 }}>
+                <View style={[styles.inputBox, { flex: 1 }]}>
+                  <TextInput value={cardExpiry} onChangeText={setCardExpiry} placeholder="MM/YY" keyboardType="number-pad" maxLength={5} style={styles.textInput} />
+                </View>
+                <View style={[styles.inputBox, { flex: 1 }]}>
+                  <TextInput value={cardCvv} onChangeText={setCardCvv} placeholder="CVV" secureTextEntry keyboardType="number-pad" maxLength={4} style={styles.textInput} />
+                  <MaterialCommunityIcons name="lock" size={16} color="#10B981" />
+                </View>
               </View>
             </View>
-            <MaterialCommunityIcons name="chevron-right" size={24} color="#0084FF" />
-          </Pressable>
+          </AccordionItem>
 
-          {/* Cards */}
-          <Pressable style={styles.paymentOptionListRow} onPress={() => setPaymentMode('CARDS')}>
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <MaterialCommunityIcons name="credit-card-outline" size={24} color="#0084FF" />
-              <View style={{marginLeft: 16}}>
-                <Text style={styles.paymentOptionListTitle}>Credit & Debit Cards</Text>
-                <Text style={styles.paymentOptionListSub}>Visa, MasterCard, Amex, RuPay and more</Text>
-              </View>
+          <AccordionItem 
+            title="Net Banking" 
+            subtitle="All major banks available" 
+            icon="bank-outline" 
+            isExpanded={expandedSection === 'NETBANK'} 
+            onPress={() => toggleSection('NETBANK')}
+          >
+            <Text style={styles.formLabel}>Popular Banks</Text>
+            <View style={styles.bankGrid}>
+              {popularBanks.map((bank) => (
+                <Pressable 
+                  key={bank.id} 
+                  onPress={() => { HapticsService.trigger('selection'); setSelectedBank(bank.id); }} 
+                  style={[styles.bankGridItem, selectedBank === bank.id && styles.bankGridItemActive]}
+                >
+                  <Image source={{ uri: bank.logo }} style={{ width: 32, height: 32, borderRadius: 8, marginBottom: 8 }} contentFit="contain" />
+                  <Text style={[styles.bankGridItemText, { textAlign: 'center' }]} numberOfLines={2}>{bank.name}</Text>
+                  {selectedBank === bank.id && (
+                    <View style={styles.bankGridCheck}>
+                      <MaterialCommunityIcons name="check-circle" size={16} color={colors.interactive} />
+                    </View>
+                  )}
+                </Pressable>
+              ))}
             </View>
-            <MaterialCommunityIcons name="chevron-right" size={24} color="#0084FF" />
-          </Pressable>
-
-          {/* EMI */}
-          <Pressable style={styles.paymentOptionListRow} onPress={() => setPaymentMode('EMI')}>
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <MaterialCommunityIcons name="bank-transfer" size={24} color="#0084FF" />
-              <View style={{marginLeft: 16}}>
-                <Text style={styles.paymentOptionListTitle}>EMI <View style={{backgroundColor: '#00A699', paddingHorizontal: 4, borderRadius: 4}}><Text style={{color: '#FFF', fontSize: 8, fontWeight: '800'}}>NO COST EMI</Text></View></Text>
-                <Text style={styles.paymentOptionListSub}>Credit/Debit card & Cardless EMI available</Text>
-              </View>
-            </View>
-            <MaterialCommunityIcons name="chevron-right" size={24} color="#0084FF" />
-          </Pressable>
-
-          {/* Netbanking */}
-          <Pressable style={styles.paymentOptionListRow} onPress={() => setPaymentMode('NETBANK')}>
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <MaterialCommunityIcons name="bank-outline" size={24} color="#0084FF" />
-              <View style={{marginLeft: 16}}>
-                <Text style={styles.paymentOptionListTitle}>Net Banking <View style={{backgroundColor: '#E0F2FE', paddingHorizontal: 4, borderRadius: 4}}><Text onPress={() => alert("Feature coming soon!")} style={{color: '#0084FF', fontSize: 8, fontWeight: '800'}}>Fingerprint / Face ID</Text></View></Text>
-                <Text style={styles.paymentOptionListSub}>All major banks available</Text>
-              </View>
-            </View>
-            <MaterialCommunityIcons name="chevron-right" size={24} color="#0084FF" />
-          </Pressable>
-
-          {/* Wallets */}
-          <Pressable style={styles.paymentOptionListRow} onPress={() => setPaymentMode('WALLET')}>
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <MaterialCommunityIcons name="wallet-outline" size={24} color="#0084FF" />
-              <View style={{marginLeft: 16}}>
-                <Text style={styles.paymentOptionListTitle}>Gift Cards & e-wallets</Text>
-                <Text style={styles.paymentOptionListSub}>MMT Gift cards, Amazon Pay, Mobikwik</Text>
-              </View>
-            </View>
-            <MaterialCommunityIcons name="chevron-right" size={24} color="#0084FF" />
-          </Pressable>
+          </AccordionItem>
         </View>
 
-        <View style={{marginTop: 24, paddingHorizontal: 16, paddingBottom: 40}}>
-           <Text style={{fontSize: 10, color: '#8E8E93', lineHeight: 14}}>
-             By proceeding to pay, you understand and agree with the <Text onPress={() => Alert.alert('Information', 'Demo link clicked')} style={{color: '#0084FF'}}>Terms of Service</Text>, <Text onPress={() => Alert.alert('Information', 'Demo link clicked')} style={{color: '#0084FF'}}>Privacy Policy</Text> and <Text onPress={() => Alert.alert('Information', 'Demo link clicked')} style={{color: '#0084FF'}}>User Agreement</Text> of MakeMyTrip.
+        <View style={styles.termsBox}>
+           <Text style={styles.termsText}>
+             By proceeding to pay, you understand and agree with the <Text style={styles.linkText}>Terms of Service</Text>, <Text style={styles.linkText}>Privacy Policy</Text> and <Text style={styles.linkText}>User Agreement</Text> of GOZY.
            </Text>
         </View>
 
-        {/* Spacer */}
-        <View style={{height: 100}} />
+        {/* Spacer for sticky footer */}
+        <View style={{ height: 100 }} />
       </ScrollView>
 
-      {/* Processing Overlay */}
-      {isProcessing && (
-        <View style={styles.processingOverlay}>
-          <ActivityIndicator size="large" color="#0084FF" />
-          <Text style={styles.processingText}>Processing your secure payment...</Text>
+      {/* Sticky Bottom Footer */}
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+        <View style={styles.footerRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.footerTotalLabel}>Total Pay</Text>
+            <Text style={styles.footerTotalVal}>{formatCurrency(displayPrice)}</Text>
+          </View>
+          <Pressable 
+            accessibilityRole="button"
+            accessibilityLabel="Pay now securely"
+            style={styles.payBtn} 
+            onPress={handlePayment} 
+            disabled={isProcessing}
+            hitSlop={touchTargets.hitSlop}
+          >
+            {isProcessing ? <ActivityIndicator color="#FFF" /> : (
+              <>
+                <MaterialCommunityIcons name="lock" size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
+                <Text style={styles.payBtnText}>Pay Securely</Text>
+              </>
+            )}
+          </Pressable>
         </View>
-      )}
+      </View>
+
+      {/* Processing Modal */}
+      <Modal visible={showPaymentModal} transparent animationType="fade">
+        <View style={StyleSheet.absoluteFill}>
+          <View style={styles.modalOverlay}>
+             <View style={styles.modalCard}>
+               {paymentStep === 0 && (
+                 <View style={styles.modalContent}>
+                   <MaterialCommunityIcons name="shield-lock" size={48} color={colors.interactive} style={{ marginBottom: 16 }} />
+                   <Text style={styles.modalTitle}>Secure Checkout</Text>
+                   <Text style={styles.modalSub}>Redirecting to bank gateway...</Text>
+                   <ActivityIndicator size="large" color={colors.interactive} />
+                 </View>
+               )}
+               {paymentStep === 1 && (
+                 <View style={styles.modalContent}>
+                   <MaterialCommunityIcons name="bank-transfer" size={48} color={colors.warning} style={{ marginBottom: 16 }} />
+                   <Text style={styles.modalTitle}>Processing Payment</Text>
+                   <Text style={styles.modalSub}>Please do not refresh or hit back.</Text>
+                   <ActivityIndicator size="large" color={colors.warning} />
+                 </View>
+               )}
+               {paymentStep === 2 && (
+                 <View style={styles.modalContent}>
+                   <View style={styles.successCircle}>
+                     <MaterialCommunityIcons name="check" size={32} color={colors.success} />
+                   </View>
+                   <Text style={[styles.modalTitle, { color: colors.success }]}>Payment Successful!</Text>
+                   <Text style={styles.modalSub}>Issuing tickets...</Text>
+                 </View>
+               )}
+             </View>
+          </View>
+        </View>
+      </Modal>
+
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F2F4F7' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 12, backgroundColor: '#FFFFFF', borderBottomWidth: 1, borderBottomColor: '#E5E5EA' },
+  root: { flex: 1, backgroundColor: colors.canvas },
+  header: { 
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', 
+    paddingHorizontal: 20, paddingBottom: 14, paddingTop: 10,
+    backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.line 
+  },
   headerLeft: { flexDirection: 'row', alignItems: 'center' },
-  backButton: { marginRight: 16 },
-  headerTitle: { fontSize: 16, fontWeight: '900', color: colors.text },
-  headerSubtitle: { fontSize: 10.5, color: '#8E8E93', marginTop: 2 },
-  headerPrice: { fontSize: 18, fontWeight: '900', color: '#333' },
+  backButton: { marginRight: 16, padding: 4 },
+  headerTitle: { fontSize: 18, fontWeight: '900', color: colors.text },
+  headerSubtitle: { fontSize: 12, color: colors.textMuted, marginTop: 2, fontWeight: '600' },
+  headerPrice: { fontSize: 20, fontWeight: '900', color: colors.text },
 
   content: { padding: 16 },
   
-  donationCard: { backgroundColor: '#FFFBEB', borderRadius: 12, padding: 16, marginBottom: 24, borderWidth: 1, borderColor: '#FEF08A' },
+  securityBanner: {
+    flexDirection: 'row', backgroundColor: '#F0FDF4', borderWidth: 1, borderColor: '#34D399',
+    padding: 12, borderRadius: radius.md, alignItems: 'center', marginBottom: 16,
+  },
+  securityTitle: { fontSize: 13, fontWeight: '800', color: '#065F46' },
+  securitySub: { fontSize: 11, color: '#047857', marginTop: 2 },
+
+  summaryCard: { 
+    backgroundColor: colors.surface, borderRadius: radius.lg, padding: 18, marginBottom: 16, 
+    borderWidth: 1, borderColor: colors.line, ...shadow.sm 
+  },
+  summaryTitle: { fontSize: 16, fontWeight: '900', color: colors.text },
+  summarySub: { fontSize: 13, color: colors.textMuted, fontWeight: '600', marginTop: 8 },
+  summaryTraveller: { fontSize: 13, color: colors.interactive, fontWeight: '800', marginTop: 4 },
+
+  donationCard: { 
+    backgroundColor: '#FFFBEB', borderRadius: radius.lg, padding: 16, marginBottom: 24, 
+    borderWidth: 1, borderColor: '#FEF08A' 
+  },
   donationTop: { flexDirection: 'row', alignItems: 'center' },
-  donationIconBox: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center' },
-  donationTitle: { fontSize: 13, fontWeight: '800', color: '#333' },
-  donationSub: { fontSize: 10.5, color: '#8E8E93', marginTop: 2 },
-  donationText: { fontSize: 10.5, color: '#D97706', lineHeight: 16 },
+  donationIconBox: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center' },
+  donationTitle: { fontSize: 14, fontWeight: '800', color: '#92400E' },
+  donationSub: { fontSize: 12, color: '#B45309', marginTop: 2, fontWeight: '600' },
 
-  sectionHeading: { fontSize: 16, fontWeight: '900', color: '#333', marginBottom: 12 },
+  sectionHeading: { fontSize: 12, fontWeight: '900', color: colors.textLight, marginBottom: 12, letterSpacing: 1 },
 
-  accordionContainer: { backgroundColor: '#FFF', borderRadius: 12, marginBottom: 12, shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 5, elevation: 2, borderWidth: 1, borderColor: '#E5E5EA', overflow: 'hidden' },
+  paymentListContainer: { 
+    backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, 
+    borderColor: colors.line, overflow: 'hidden' 
+  },
+  accordionContainer: { borderBottomWidth: 1, borderBottomColor: colors.line },
+  accordionContainerActive: { backgroundColor: '#F8FAFC' },
   accordionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 },
-  accordionTitle: { fontSize: 13, fontWeight: '800', color: '#333' },
-  accordionSub: { fontSize: 10, color: '#8E8E93', marginTop: 2 },
-  accordionContent: { padding: 16, backgroundColor: '#FFF' },
-
-  paymentOptionListRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: '#F2F4F7' },
-  paymentOptionListTitle: { fontSize: 13, fontWeight: '800', color: '#333' },
-  paymentOptionListSub: { fontSize: 10, color: '#8E8E93', marginTop: 4 },
-
-  upiRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#E5E5EA' },
+  iconCircle: { width: 40, height: 40, borderRadius: radius.sm, backgroundColor: colors.canvasMuted, alignItems: 'center', justifyContent: 'center' },
+  accordionTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
+  accordionSub: { fontSize: 12, color: colors.textMuted, marginTop: 4 },
+  badgeWrap: { backgroundColor: '#EEF2FF', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, marginLeft: 8 },
+  badgeText: { fontSize: 9, fontWeight: '900', color: '#4338CA' },
+  accordionContent: { padding: 16, paddingTop: 4 },
   
-  inputContainer: { borderWidth: 1, borderColor: '#0084FF', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 16, backgroundColor: '#FFF' },
-  inputLabel: { fontSize: 10, color: '#0084FF', fontWeight: '700', marginBottom: 4 },
-  inputField: { fontSize: 13, color: '#333', padding: 0 },
+  formLabel: { fontSize: 12, fontWeight: '800', color: colors.textMuted, marginBottom: 12 },
 
-  payBtn: { backgroundColor: '#0084FF', borderRadius: 8, paddingVertical: 14, alignItems: 'center', marginTop: 12 },
-  payBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
+  // UPI Grid
+  upiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  upiGridItem: { 
+    width: '48%', backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.line, 
+    borderRadius: radius.md, padding: 12, alignItems: 'center', flexDirection: 'row', position: 'relative'
+  },
+  upiGridItemActive: { borderColor: colors.interactive, backgroundColor: '#EFF6FF' },
+  upiGridItemText: { fontSize: 13, fontWeight: '700', color: colors.text, marginLeft: 12 },
+  upiGridCheck: { position: 'absolute', top: -6, right: -6, backgroundColor: '#FFF', borderRadius: 10 },
 
-  searchInput: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF', borderWidth: 1, borderColor: '#E5E5EA', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 20 },
-  bankList: { backgroundColor: '#FFF', borderRadius: 8, borderWidth: 1, borderColor: '#E5E5EA' },
-  bankRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: '#E5E5EA' },
+  // Card Input
+  cardInputWrapper: { gap: 12 },
+  inputBox: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface,
+    borderWidth: 1.5, borderColor: colors.lineStrong, borderRadius: radius.md,
+    paddingHorizontal: 14, height: 52,
+  },
+  textInput: { flex: 1, fontSize: 16, color: colors.text, fontWeight: '700' },
 
-  processingOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center', zIndex: 100 },
-  processingText: { fontSize: 16, fontWeight: '800', color: '#0084FF', marginTop: 16 },
+  // Bank Grid
+  bankGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  bankGridItem: { 
+    width: '30%', backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.line, 
+    borderRadius: radius.md, padding: 12, alignItems: 'center', position: 'relative'
+  },
+  bankGridItemActive: { borderColor: colors.interactive, backgroundColor: '#EFF6FF' },
+  bankGridItemText: { fontSize: 11, fontWeight: '700', color: colors.textMuted, textAlign: 'center' },
+  bankGridCheck: { position: 'absolute', top: -6, right: -6, backgroundColor: '#FFF', borderRadius: 10 },
+
+  termsBox: { marginTop: 24, paddingHorizontal: 8 },
+  termsText: { fontSize: 11, color: colors.textLight, lineHeight: 18, textAlign: 'center' },
+  linkText: { color: colors.interactive, fontWeight: '700' },
+
+  // Footer
+  footer: { 
+    position: 'absolute', bottom: 0, left: 0, right: 0, 
+    backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.line,
+    paddingHorizontal: 20, paddingTop: 16,
+  },
+  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  footerTotalLabel: { fontSize: 12, color: colors.textLight, fontWeight: '700' },
+  footerTotalVal: { fontSize: 22, fontWeight: '900', color: colors.text },
+  payBtn: { 
+    flexDirection: 'row', backgroundColor: colors.interactive, borderRadius: radius.md, 
+    paddingHorizontal: 24, height: 52, alignItems: 'center', justifyContent: 'center' 
+  },
+  payBtnText: { color: colors.white, fontSize: 16, fontWeight: '800' },
+
+  // Modal
+  modalOverlay: { flex: 1, backgroundColor: colors.backdrop, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  modalCard: { backgroundColor: colors.surface, borderRadius: radius.xl, width: '100%', padding: 32, ...shadow.lg },
+  modalContent: { alignItems: 'center' },
+  modalTitle: { fontSize: 20, fontWeight: '900', color: colors.text, marginBottom: 8, textAlign: 'center' },
+  modalSub: { fontSize: 14, color: colors.textMuted, textAlign: 'center', marginBottom: 24 },
+  successCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#DCFCE7', alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
 });

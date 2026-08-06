@@ -15,8 +15,10 @@ import { router } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { FadeInDown, Layout, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { useApp } from '@/src/context/app-context';
+import { HapticsService } from '@/src/services/secure-storage';
 import { colors, radius, spacing, typography } from '@/src/theme/tokens';
 
 const { width: screenWidth } = Dimensions.get('window');
@@ -247,47 +249,47 @@ export default function WalletScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         
-        {/* â”€â”€â”€ Balance Hero Card â”€â”€â”€ */}
-        <View style={[styles.heroCard, { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E2E8F0' }]}>
+        {/* ─── Balance Hero Card (Skeuomorphic Glassmorphism) ─── */}
+        <Animated.View style={[styles.heroCard, { backgroundColor: '#111827', borderWidth: 1, borderColor: '#374151', borderRadius: 20, overflow: 'hidden' }]}>
+          <LinearGradient
+            colors={['rgba(255,255,255,0.15)', 'rgba(255,255,255,0.02)', 'transparent']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFillObject}
+          />
           <View style={styles.heroCardHeader}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Text style={styles.heroCardLabel}>Total Balance</Text>
-              <MaterialCommunityIcons name="eye-outline" size={16} color="#64748B" />
+              <Text style={[styles.heroCardLabel, { color: 'rgba(255,255,255,0.7)' }]}>GOZYPAY BALANCE</Text>
+              <MaterialCommunityIcons name="shield-check" size={16} color="rgba(255,255,255,0.7)" />
             </View>
-            {isPremiumActive && (
-              <View style={styles.premiumBadgeIndicator}>
-                <Text style={styles.premiumBadgeIndicatorText}>👑 PREMIUM</Text>
-              </View>
-            )}
+            <View style={[styles.premiumBadgeIndicator, { backgroundColor: 'rgba(255,255,255,0.1)' }]}>
+              <Text style={[styles.premiumBadgeIndicatorText, { color: '#FFF' }]}>NFC READY</Text>
+            </View>
           </View>
-          <Text style={styles.heroCardBalance} numberOfLines={1} adjustsFontSizeToFit>₹{walletBalance.toLocaleString('en-IN')}.00</Text>
-          <Text style={styles.updatedText}>Updated just now 🔄</Text>
+          <Text style={[styles.heroCardBalance, { color: '#FFFFFF', fontSize: 38, letterSpacing: -1, textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 8 }]} numberOfLines={1} adjustsFontSizeToFit>₹{walletBalance.toLocaleString('en-IN')}.00</Text>
+          <Text style={[styles.updatedText, { color: 'rgba(255,255,255,0.5)' }]}>Valid Thru 12/29</Text>
 
-          <View style={styles.heroCardActions}>
-            <Pressable style={styles.quickIconBtn} onPress={() => setAddMoneyModalVisible(true)}>
-              <View style={styles.quickIconBg}><MaterialCommunityIcons name="plus" size={20} color="#FFF" /></View>
-              <Text style={styles.quickIconText}>Add Money</Text>
+          <View style={[styles.heroCardActions, { borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.1)', paddingTop: 16, marginTop: 16 }]}>
+            <Pressable style={styles.quickIconBtn} onPress={() => { HapticsService.trigger('heavy'); setAddMoneyModalVisible(true); }}>
+              <View style={[styles.quickIconBg, { backgroundColor: 'rgba(255,255,255,0.15)' }]}><MaterialCommunityIcons name="plus" size={20} color="#FFF" /></View>
+              <Text style={[styles.quickIconText, { color: '#FFF' }]}>Add</Text>
             </Pressable>
-            <Pressable style={styles.quickIconBtn} onPress={() => Alert.alert('Send Money', 'Transfer money instantly via phone, contacts, or bank Account.')}>
-              <View style={styles.quickIconBg}><MaterialCommunityIcons name="arrow-up-right" size={20} color="#FFF" /></View>
-              <Text style={styles.quickIconText}>Send</Text>
+            <Pressable style={styles.quickIconBtn} onPress={() => { HapticsService.trigger('heavy'); Alert.alert('Send Money', 'Transfer money instantly via phone, contacts, or bank Account.'); }}>
+              <View style={[styles.quickIconBg, { backgroundColor: 'rgba(255,255,255,0.15)' }]}><MaterialCommunityIcons name="arrow-up-right" size={20} color="#FFF" /></View>
+              <Text style={[styles.quickIconText, { color: '#FFF' }]}>Send</Text>
             </Pressable>
-            <Pressable style={styles.quickIconBtn} onPress={() => Alert.alert('Receive Money', 'Show your UPI QR code or phone number to receive money.')}>
-              <View style={styles.quickIconBg}><MaterialCommunityIcons name="arrow-down-left" size={20} color="#FFF" /></View>
-              <Text style={styles.quickIconText}>Receive</Text>
+            <Pressable style={styles.quickIconBtn} onPress={() => { HapticsService.trigger('heavy'); Alert.alert('Receive Money', 'Show your UPI QR code or phone number to receive money.'); }}>
+              <View style={[styles.quickIconBg, { backgroundColor: 'rgba(255,255,255,0.15)' }]}><MaterialCommunityIcons name="arrow-down-left" size={20} color="#FFF" /></View>
+              <Text style={[styles.quickIconText, { color: '#FFF' }]}>Receive</Text>
             </Pressable>
-            <Pressable style={styles.quickIconBtn} onPress={() => Alert.alert('History', 'Filter statement files or view full ledger.')}>
-              <View style={styles.quickIconBg}><MaterialCommunityIcons name="history" size={20} color="#FFF" /></View>
-              <Text style={styles.quickIconText}>History</Text>
-            </Pressable>
-            <Pressable style={styles.quickIconBtn} onPress={() => Alert.alert('Statements', 'Download detailed PDF summaries.')}>
-              <View style={styles.quickIconBg}><MaterialCommunityIcons name="file-document-outline" size={20} color="#FFF" /></View>
-              <Text style={styles.quickIconText}>Statement</Text>
+            <Pressable style={styles.quickIconBtn} onPress={() => { HapticsService.trigger('heavy'); Alert.alert('History', 'Filter statement files or view full ledger.'); }}>
+              <View style={[styles.quickIconBg, { backgroundColor: 'rgba(255,255,255,0.15)' }]}><MaterialCommunityIcons name="history" size={20} color="#FFF" /></View>
+              <Text style={[styles.quickIconText, { color: '#FFF' }]}>History</Text>
             </Pressable>
           </View>
-        </View>
+        </Animated.View>
 
-        {/* â”€â”€â”€ Quick Actions Grid â”€â”€â”€ */}
+        {/* ─── Quick Actions Grid ─── */}
         <View style={styles.cardContainer}>
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionTitle}>Quick Actions</Text>
@@ -697,10 +699,10 @@ export default function WalletScreen() {
 
           <Text style={styles.historyGroupTitle}>Today</Text>
           <View style={styles.historyList}>
-            {txns.map((t) => (
-              <View key={t.id} style={styles.historyRow}>
+            {txns.map((t, index) => (
+              <Animated.View key={t.id} entering={FadeInDown.delay(index * 100).springify()} style={[styles.historyRow, { borderBottomWidth: 1, borderColor: '#F1F5F9', paddingVertical: 12 }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  <View style={[styles.historyIconCircle, { backgroundColor: t.type === 'credit' ? '#E8F5E9' : '#FFEBEE' }]}>
+                  <View style={[styles.historyIconCircle, { backgroundColor: t.type === 'credit' ? '#E8F5E9' : '#FEE2E2', width: 40, height: 40, borderRadius: 20 }]}>
                     <MaterialCommunityIcons 
                       name={
                         t.category === 'travel' ? 'airplane' :
@@ -708,19 +710,19 @@ export default function WalletScreen() {
                         t.category === 'entertainment' ? 'movie-outline' :
                         t.type === 'credit' ? 'plus' : 'minus'
                       } 
-                      size={18} 
-                      color={t.type === 'credit' ? '#2E7D32' : '#C62828'} 
+                      size={20} 
+                      color={t.type === 'credit' ? '#16A34A' : '#EF4444'} 
                     />
                   </View>
                   <View>
-                    <Text style={styles.historyName}>{t.title}</Text>
-                    <Text style={styles.historyDate}>{t.date}</Text>
+                    <Text style={[styles.historyName, { fontSize: 14, fontWeight: '700', color: '#0F172A', marginBottom: 2 }]}>{t.title}</Text>
+                    <Text style={[styles.historyDate, { fontSize: 12, color: '#64748B', fontWeight: '500' }]}>{t.date}</Text>
                   </View>
                 </View>
-                <Text style={[styles.historyAmount, t.type === 'credit' ? { color: '#2E7D32' } : { color: '#C62828' }]}>
+                <Text style={[styles.historyAmount, { fontSize: 15, fontWeight: '800' }, t.type === 'credit' ? { color: '#16A34A' } : { color: '#0F172A' }]}>
                   {t.type === 'credit' ? '+' : '-'} ₹{t.amount.toLocaleString('en-IN')}
                 </Text>
-              </View>
+              </Animated.View>
             ))}
           </View>
         </View>
@@ -935,7 +937,7 @@ export default function WalletScreen() {
                 { brand: 'Uber', price: 500 },
               ].map((item, idx) => (
                 <Pressable 
-                  key={idx}                   style={[styles.giftCardDenomRow, selectedGiftCard === item.brand && { borderColor: '#1565C0', backgroundColor: '#E3F2FD' }]}
+                  key={idx}                   style={[styles.giftCardDenomRow as any, selectedGiftCard === item.brand && { borderColor: '#1565C0', backgroundColor: '#E3F2FD' }]}
                   onPress={() => handleBuyGiftCardConfirm(item.brand, item.price)}
                 >
                   <Text style={{ fontSize: 14, fontWeight: '700', color: '#1E293B' }}>{item.brand}</Text>
@@ -1884,7 +1886,7 @@ const styles = StyleSheet.create({
   modalConfirmBtnText: {
     color: '#FFFFFF',
     fontSize: 13.5,
-    fontWeight: '950',
+    fontWeight: '900',
   },
   currencySelectRow: {
     flexDirection: 'row',

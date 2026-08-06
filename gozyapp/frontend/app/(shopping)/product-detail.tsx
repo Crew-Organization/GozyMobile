@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -15,9 +15,11 @@ import { Image } from 'expo-image';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { LinearGradient } from 'expo-linear-gradient';
+import Animated, { useAnimatedStyle, withSpring, withSequence, useSharedValue } from 'react-native-reanimated';
 import { ScreenShell } from '@/src/components/screen-shell';
 import { useApp } from '@/src/context/app-context';
 import { useSuperAppStore } from '@/src/store/super-app-store';
+import { HapticsService } from '@/src/services/secure-storage';
 import { radius, spacing } from '@/src/theme/tokens';
 
 const { width: screenWidth } = Dimensions.get('window');
@@ -287,8 +289,36 @@ export default function ProductDetailScreen() {
       );
       return;
     }
+    HapticsService.trigger('success');
     addProduct(product);
   };
+
+  const lastTapRef = useRef<number>(0);
+  const heartScale = useSharedValue(0);
+
+  const handleDoubleTap = () => {
+    const now = Date.now();
+    const DOUBLE_PRESS_DELAY = 300;
+    if (now - lastTapRef.current < DOUBLE_PRESS_DELAY) {
+      if (!saved) toggleWishlist(product);
+      HapticsService.trigger('heavy');
+      heartScale.value = withSequence(
+        withSpring(1.5, { damping: 10, stiffness: 100 }),
+        withSpring(0, { damping: 10, stiffness: 100 })
+      );
+    } else {
+      lastTapRef.current = now;
+    }
+  };
+
+  const heartAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: heartScale.value }],
+    opacity: heartScale.value > 0 ? 1 : 0,
+    position: 'absolute',
+    alignSelf: 'center',
+    top: '35%',
+    zIndex: 100,
+  }));
 
   const handleVoteHelpful = (reviewId: string, isUp: boolean) => {
     const updated = reviews.map((rev) => {
@@ -390,10 +420,17 @@ export default function ProductDetailScreen() {
           >
             {productImages.map((img, i) => (
               <View key={i} style={styles.carouselSlide}>
-                <Image source={{ uri: img }} contentFit="cover" style={styles.carouselImage} />
+                <Pressable onPress={handleDoubleTap} style={{ flex: 1 }}>
+                  <Image source={{ uri: img }} contentFit="cover" style={styles.carouselImage} />
+                </Pressable>
               </View>
             ))}
           </ScrollView>
+
+          {/* Floating Reanimated Heart */}
+          <Animated.View style={heartAnimatedStyle} pointerEvents="none">
+            <MaterialCommunityIcons name="heart" size={100} color="#FF3F6C" style={{ textShadowColor: 'rgba(0,0,0,0.3)', textShadowOffset: { width: 0, height: 5 }, textShadowRadius: 15 }} />
+          </Animated.View>
 
           {/* Top Left Badge: House of Brands */}
           <View style={{ position: 'absolute', top: 12, left: 12, backgroundColor: '#7C3AED', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4 }}>

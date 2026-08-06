@@ -8,9 +8,11 @@ import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { useApp } from '@/src/context/app-context';
 import { useSuperAppStore } from '@/src/store/super-app-store';
+import { HapticsService } from '@/src/services/secure-storage';
 
 const { width: SW } = Dimensions.get('window');
 
@@ -63,6 +65,7 @@ export default function ProfileScreen() {
   ];
 
   const navigateTo = (route: string | null, label: string) => {
+    HapticsService.trigger('selection');
     if (route) {
       router.push(route as any);
     } else {
@@ -130,13 +133,17 @@ export default function ProfileScreen() {
 
         {/* ── Dynamic Menu Sections ── */}
         {menuSections.map((section, idx) => (
-          <View key={idx} style={styles.menuSection}>
+          <Animated.View key={idx} entering={FadeInDown.delay(idx * 100).springify()} style={styles.menuSection}>
             <Text style={styles.sectionTitle}>{section.title}</Text>
             <View style={styles.glassCard}>
               {section.items.map((item, index) => (
                 <Pressable
                   key={item.id}
-                  style={[styles.menuItem, index !== section.items.length - 1 && styles.menuItemBorder]}
+                  style={({ pressed }) => [
+                    styles.menuItem, 
+                    index !== section.items.length - 1 && styles.menuItemBorder,
+                    pressed && { backgroundColor: 'rgba(37, 99, 235, 0.05)' }
+                  ]}
                   onPress={() => navigateTo(item.route, item.label)}
                 >
                   <View style={styles.menuItemLeft}>
@@ -149,7 +156,7 @@ export default function ProfileScreen() {
                 </Pressable>
               ))}
             </View>
-          </View>
+          </Animated.View>
         ))}
 
         {/* ── Logout Button ── */}

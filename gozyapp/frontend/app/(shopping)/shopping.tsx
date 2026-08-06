@@ -18,6 +18,9 @@ import { router } from 'expo-router';
 import { FontAwesome5, Ionicons, MaterialCommunityIcons, MaterialIcons, Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useHideChatbotOnScroll } from '@/src/hooks/useHideChatbotOnScroll';
+import { BlurView } from 'expo-blur';
+import Reanimated, { FadeInDown, FadeInRight, FadeInUp, ZoomIn, Layout } from 'react-native-reanimated';
+import { HapticsService } from '@/src/services/secure-storage';
 
 import { ScreenShell } from '@/src/components/screen-shell';
 import { useApp } from '@/src/context/app-context';
@@ -965,10 +968,10 @@ export default function ShoppingScreen() {
         <View style={[StyleSheet.absoluteFill, { backgroundColor: '#FFFFFF' }]} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.screen} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
-
+      <ScrollView contentContainerStyle={styles.screen} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16} stickyHeaderIndices={[0]}>
+        <BlurView intensity={80} tint="light" style={{ marginHorizontal: -spacing.sm, paddingHorizontal: spacing.sm, paddingTop: Math.max(insets.top, 12), paddingBottom: spacing.sm, zIndex: 100 }}>
       {/* Delivery address selector */}
-      <Pressable onPress={() => setAddressModalVisible(true)} style={styles.deliveryRow}>
+      <Pressable onPress={() => { HapticsService.trigger('selection'); setAddressModalVisible(true); }} style={styles.deliveryRow}>
         <Pressable
           onPress={(event) => {
             event.stopPropagation();
@@ -1068,10 +1071,11 @@ export default function ShoppingScreen() {
             </Pressable>
           );
         })}
-        <Pressable onPress={resetShoppingHome} style={styles.gridMenuButton}>
+        <Pressable onPress={() => { HapticsService.trigger('selection'); resetShoppingHome(); }} style={styles.gridMenuButton}>
           <MaterialCommunityIcons color={colors.white} name="view-grid" size={22} />
         </Pressable>
       </View>
+      </BlurView>
 
       {selectedAudience === 'Men' ? (
         <>

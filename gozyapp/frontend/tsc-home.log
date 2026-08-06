@@ -1,0 +1,63 @@
+app/(bus-module)/bus-cancellation.tsx(31,60): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(props: ViewProps): SafeAreaView', gave the following error.
+    Type '{ style: { backgroundColor: string; }; edges: string[]; }' is not assignable to type 'IntrinsicAttributes & IntrinsicClassAttributes<SafeAreaView> & Readonly<ViewProps>'.
+      Property 'edges' does not exist on type 'IntrinsicAttributes & IntrinsicClassAttributes<SafeAreaView> & Readonly<ViewProps>'.
+  Overload 2 of 2, '(props: ViewProps, context: any): SafeAreaView', gave the following error.
+    Type '{ style: { backgroundColor: string; }; edges: string[]; }' is not assignable to type 'IntrinsicAttributes & IntrinsicClassAttributes<SafeAreaView> & Readonly<ViewProps>'.
+      Property 'edges' does not exist on type 'IntrinsicAttributes & IntrinsicClassAttributes<SafeAreaView> & Readonly<ViewProps>'.
+app/(bus-module)/bus-ticket.tsx(49,60): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(props: ViewProps): SafeAreaView', gave the following error.
+    Type '{ style: { backgroundColor: string; }; edges: string[]; }' is not assignable to type 'IntrinsicAttributes & IntrinsicClassAttributes<SafeAreaView> & Readonly<ViewProps>'.
+      Property 'edges' does not exist on type 'IntrinsicAttributes & IntrinsicClassAttributes<SafeAreaView> & Readonly<ViewProps>'.
+  Overload 2 of 2, '(props: ViewProps, context: any): SafeAreaView', gave the following error.
+    Type '{ style: { backgroundColor: string; }; edges: string[]; }' is not assignable to type 'IntrinsicAttributes & IntrinsicClassAttributes<SafeAreaView> & Readonly<ViewProps>'.
+      Property 'edges' does not exist on type 'IntrinsicAttributes & IntrinsicClassAttributes<SafeAreaView> & Readonly<ViewProps>'.
+app/(bus-module)/select-seats.tsx(289,78): error TS2820: Type '"blanket"' is not assignable to type '"symbol" | "function" | "details" | "head" | "label" | "link" | "map" | "menu" | "script" | "select" | "table" | "video" | "circle" | "ellipse" | "filter" | "image" | "marker" | ... 7431 more ... | undefined'. Did you mean '"blank"'?
+app/(chat)/[conversationId].tsx(957,92): error TS2552: Cannot find name 'Alert'. Did you mean 'alert'?
+app/(chat)/[conversationId].tsx(959,92): error TS2552: Cannot find name 'Alert'. Did you mean 'alert'?
+app/(chat)/[conversationId].tsx(973,84): error TS2552: Cannot find name 'Alert'. Did you mean 'alert'?
+app/(chat)/[conversationId].tsx(974,87): error TS2552: Cannot find name 'Alert'. Did you mean 'alert'?
+app/(chat)/[conversationId].tsx(975,68): error TS2552: Cannot find name 'Alert'. Did you mean 'alert'?
+app/(chat)/[conversationId].tsx(976,75): error TS2552: Cannot find name 'Alert'. Did you mean 'alert'?
+app/(chat)/[conversationId].tsx(977,74): error TS2552: Cannot find name 'Alert'. Did you mean 'alert'?
+app/(chat)/[conversationId].tsx(978,67): error TS2552: Cannot find name 'Alert'. Did you mean 'alert'?
+app/(chat)/[conversationId].tsx(979,68): error TS2552: Cannot find name 'Alert'. Did you mean 'alert'?
+app/(chat)/[conversationId].tsx(996,9): error TS2322: Type '{ ref: RefObject<any>; data: Message[]; renderItem: ({ item, index }: { item: Message; index: number; }) => Element; keyExtractor: (item: Message) => string; contentContainerStyle: { ...; }; estimatedItemSize: number; inverted: true; scrollIndicatorInsets: { ...; }; }' is not assignable to type 'IntrinsicAttributes & FlashListProps<Message> & { ref?: Ref<FlashListRef<Message>> | undefined; }'.
+  Property 'estimatedItemSize' does not exist on type 'IntrinsicAttributes & FlashListProps<Message> & { ref?: Ref<FlashListRef<Message>> | undefined; }'.
+app/(chat)/[conversationId].tsx(1220,18): error TS18046: 'userIds' is of type 'unknown'.
+app/(explore)/explore.tsx(349,98): error TS2322: Type '{ fill: string; }' is not assignable to type 'StyleProp<TextStyle>'.
+  Types of property 'fill' are incompatible.
+    Type 'string' is not assignable to type '(value: Falsy | TextStyle | RegisteredStyle<TextStyle> | RecursiveArray<Falsy | TextStyle | RegisteredStyle<TextStyle>> | readonly (Falsy | ... 1 more ... | RegisteredStyle<...>)[], start?: number | undefined, end?: number | undefined) => RecursiveArray<...>'.
+app/(explore)/explore.tsx(389,21): error TS2322: Type '{ fill: string; }' is not assignable to type 'StyleProp<TextStyle>'.
+  Types of property 'fill' are incompatible.
+    Type 'string' is not assignable to type '(value: Falsy | TextStyle | RegisteredStyle<TextStyle> | RecursiveArray<Falsy | TextStyle | RegisteredStyle<TextStyle>> | readonly (Falsy | ... 1 more ... | RegisteredStyle<...>)[], start?: number | undefined, end?: number | undefined) => RecursiveArray<...>'.
+app/(food-module)/food-payment.tsx(51,32): error TS2339: Property 'iconCircle' does not exist on type '{ safeArea: { flex: number; backgroundColor: string; }; header: { flexDirection: "row"; justifyContent: "space-between"; alignItems: "center"; paddingHorizontal: number; paddingVertical: number; backgroundColor: string; borderBottomWidth: number; borderBottomColor: string; }; ... 33 more ...; processingText: { ...; ...'.
+app/(hotels)/hotel-detail.tsx(250,165): error TS2322: Type '{ source: { uri: string; }; style: AbsoluteFillStyle; contentFit: "cover"; opacity: number; }' is not assignable to type 'IntrinsicAttributes & IntrinsicClassAttributes<Image> & Readonly<ImageProps>'.
+  Property 'opacity' does not exist on type 'IntrinsicAttributes & IntrinsicClassAttributes<Image> & Readonly<ImageProps>'.
+app/(hotels)/hotel-payment.tsx(50,66): error TS2339: Property 'taxes' does not exist on type 'HotelRoom'.
+app/(hotels)/hotel-review-booking.tsx(76,89): error TS2339: Property 'plan' does not exist on type 'HotelRoom'.
+app/(hotels)/hotel-review.tsx(68,28): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(props: ViewProps): View', gave the following error.
+    Type '{ width: string; height: "100%"; backgroundColor: string; borderRadius: number; }' is not assignable to type 'StyleProp<ViewStyle>'.
+      Types of property 'width' are incompatible.
+        Type 'string' is not assignable to type 'DimensionValue | undefined'.
+  Overload 2 of 2, '(props: ViewProps, context: any): View', gave the following error.
+    Type '{ width: string; height: "100%"; backgroundColor: string; borderRadius: number; }' is not assignable to type 'StyleProp<ViewStyle>'.
+      Types of property 'width' are incompatible.
+        Type 'string' is not assignable to type 'DimensionValue | undefined'.
+app/(profile)/payments.tsx(188,35): error TS2820: Type '"shield-lock-check-outline"' is not assignable to type '"symbol" | "function" | "details" | "head" | "label" | "link" | "map" | "menu" | "script" | "select" | "table" | "video" | "circle" | "ellipse" | "filter" | "image" | "marker" | ... 7431 more ... | undefined'. Did you mean '"shield-check-outline"'?
+app/(reels)/reels.tsx(1601,26): error TS7006: Parameter 'ref' implicitly has an 'any' type.
+app/(reels)/reels.tsx(1614,11): error TS2322: Type '{ data: Reel[]; renderItem: ({ item }: ListRenderItemInfo<Reel>) => Element; keyExtractor: (item: Reel) => string; estimatedItemSize: number; pagingEnabled: true; snapToInterval: number; decelerationRate: "fast"; onViewableItemsChanged: ({ viewableItems }: { ...; }) => void; }' is not assignable to type 'IntrinsicAttributes & FlashListProps<Reel> & { ref?: Ref<FlashListRef<Reel>> | undefined; }'.
+  Property 'estimatedItemSize' does not exist on type 'IntrinsicAttributes & FlashListProps<Reel> & { ref?: Ref<FlashListRef<Reel>> | undefined; }'.
+app/(reels)/reels.tsx(1906,37): error TS7006: Parameter 'text' implicitly has an 'any' type.
+app/(reels)/reels.tsx(2312,31): error TS2339: Property 'exploreGrid' does not exist on type '{ root: { flex: number; }; rootDark: { backgroundColor: string; }; rootLight: { backgroundColor: string; }; flex1: { flex: number; }; row: { flexDirection: "row"; alignItems: "center"; }; boldText: { fontWeight: "700"; }; ... 346 more ...; gridReelViews: { ...; }; }'.
+app/(reels)/reels.tsx(2313,33): error TS2339: Property 'exploreCell' does not exist on type '{ root: { flex: number; }; rootDark: { backgroundColor: string; }; rootLight: { backgroundColor: string; }; flex1: { flex: number; }; row: { flexDirection: "row"; alignItems: "center"; }; boldText: { fontWeight: "700"; }; ... 346 more ...; gridReelViews: { ...; }; }'.
+app/(reels)/reels.tsx(2314,128): error TS2339: Property 'exploreGridImage' does not exist on type '{ root: { flex: number; }; rootDark: { backgroundColor: string; }; rootLight: { backgroundColor: string; }; flex1: { flex: number; }; row: { flexDirection: "row"; alignItems: "center"; }; boldText: { fontWeight: "700"; }; ... 346 more ...; gridReelViews: { ...; }; }'.
+app/(reels)/reels.tsx(2316,33): error TS2339: Property 'exploreCell' does not exist on type '{ root: { flex: number; }; rootDark: { backgroundColor: string; }; rootLight: { backgroundColor: string; }; flex1: { flex: number; }; row: { flexDirection: "row"; alignItems: "center"; }; boldText: { fontWeight: "700"; }; ... 346 more ...; gridReelViews: { ...; }; }'.
+app/(reels)/reels.tsx(2317,128): error TS2339: Property 'exploreGridImage' does not exist on type '{ root: { flex: number; }; rootDark: { backgroundColor: string; }; rootLight: { backgroundColor: string; }; flex1: { flex: number; }; row: { flexDirection: "row"; alignItems: "center"; }; boldText: { fontWeight: "700"; }; ... 346 more ...; gridReelViews: { ...; }; }'.
+app/(reels)/reels.tsx(2319,33): error TS2339: Property 'exploreCell' does not exist on type '{ root: { flex: number; }; rootDark: { backgroundColor: string; }; rootLight: { backgroundColor: string; }; flex1: { flex: number; }; row: { flexDirection: "row"; alignItems: "center"; }; boldText: { fontWeight: "700"; }; ... 346 more ...; gridReelViews: { ...; }; }'.
+app/(reels)/reels.tsx(2320,128): error TS2339: Property 'exploreGridImage' does not exist on type '{ root: { flex: number; }; rootDark: { backgroundColor: string; }; rootLight: { backgroundColor: string; }; flex1: { flex: number; }; row: { flexDirection: "row"; alignItems: "center"; }; boldText: { fontWeight: "700"; }; ... 346 more ...; gridReelViews: { ...; }; }'.
+app/(reels)/reels.tsx(5417,3): error TS1117: An object literal cannot have multiple properties with the same name.
+app/(reels)/reels.tsx(5452,3): error TS1117: An object literal cannot have multiple properties with the same name.
+app/(reels)/reels.tsx(5466,3): error TS1117: An object literal cannot have multiple properties with the same name.
+app/(reels)/reels.tsx(5472,3): error TS1117: An object literal cannot have multiple properties with the same name.

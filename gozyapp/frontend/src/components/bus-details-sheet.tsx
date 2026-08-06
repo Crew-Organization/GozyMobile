@@ -1,5 +1,6 @@
 import React from 'react';
-import { Modal, StyleSheet, Text, View, Pressable, ScrollView, SafeAreaView } from 'react-native';
+import { Modal, StyleSheet, Text, View, Pressable, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, radius, spacing, typography, shadow } from '@/src/theme/tokens';
 import type { BusListing } from '@/src/lib/bus-search-data';

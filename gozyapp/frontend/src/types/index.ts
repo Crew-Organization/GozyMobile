@@ -71,6 +71,7 @@ export type TravelOffer = {
   seatsLeft: number;
   cabinBag: string;
   checkInBag: string;
+  cabin?: string;
   refundLabel: string;
   onTimeLabel: string;
   emissionsLabel: string;
@@ -345,10 +346,13 @@ export type Product = {
   name: string;
   brand: string;
   category: string;
+  subcategory?: string;
   image: string;
+  images?: string[];
   price: number;
   originalPrice: number;
   rating: number;
+  ratingCount?: number;
   badge?: string;
   sizes?: string[];
 };

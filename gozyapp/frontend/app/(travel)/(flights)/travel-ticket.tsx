@@ -203,17 +203,17 @@ const styles = StyleSheet.create({
   
   content: { padding: 24 },
   
-  ticketContainer: { backgroundColor: '#FFF', borderRadius: 16, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 10, elevation: 5 },
+  ticketContainer: { backgroundColor: 'rgba(255, 255, 255, 0.95)', borderRadius: 24, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 20, elevation: 10, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.4)' },
   
-  ticketTop: { padding: 20, backgroundColor: '#F8FAFC' },
-  ticketMiddle: { padding: 20, backgroundColor: '#FFF' },
+  ticketTop: { padding: 24, backgroundColor: 'rgba(248, 250, 252, 0.8)' },
+  ticketMiddle: { padding: 24, backgroundColor: 'transparent' },
   
-  dividerContainer: { flexDirection: 'row', alignItems: 'center', height: 24, backgroundColor: '#FFF' },
-  notchLeft: { width: 12, height: 24, backgroundColor: '#0084FF', borderTopRightRadius: 12, borderBottomRightRadius: 12, marginLeft: -1 },
-  dottedLine: { flex: 1, height: 1, borderWidth: 1, borderColor: '#E5E5EA', borderStyle: 'dashed', marginHorizontal: 8 },
-  notchRight: { width: 12, height: 24, backgroundColor: '#0084FF', borderTopLeftRadius: 12, borderBottomLeftRadius: 12, marginRight: -1 },
+  dividerContainer: { flexDirection: 'row', alignItems: 'center', height: 24, backgroundColor: 'transparent' },
+  notchLeft: { width: 14, height: 28, backgroundColor: '#0084FF', borderTopRightRadius: 14, borderBottomRightRadius: 14, marginLeft: -2 },
+  dottedLine: { flex: 1, height: 1, borderWidth: 1, borderColor: '#CBD5E1', borderStyle: 'dashed', marginHorizontal: 12 },
+  notchRight: { width: 14, height: 28, backgroundColor: '#0084FF', borderTopLeftRadius: 14, borderBottomLeftRadius: 14, marginRight: -2 },
   
-  ticketBottom: { padding: 20, backgroundColor: '#FFF' },
+  ticketBottom: { padding: 24, backgroundColor: 'transparent' },
   
   primaryBtn: { backgroundColor: '#FFF', paddingVertical: 16, borderRadius: 12, alignItems: 'center' },
   primaryBtnText: { color: '#0084FF', fontSize: 13, fontWeight: '900' },

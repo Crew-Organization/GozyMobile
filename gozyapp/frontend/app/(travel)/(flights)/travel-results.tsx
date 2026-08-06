@@ -190,20 +190,23 @@ export default function TravelResultsScreen() {
   const [showBottomFilterBanner, setShowBottomFilterBanner] = useState(true);
 
   useEffect(() => {
-    // Populate the results with our exact flights automatically
-    setTravelResults({
-      searchId: 'exact-flights-search',
-      routeLabel: `${travelSearch.originCode} -> ${travelSearch.destinationCode}`,
-      summary: `Exact flights for ${travelSearch.originCity} to ${travelSearch.destinationCity}`,
-      aiTip: 'Gozy AI pre-selected the best direct flights for you.',
-      priceInsight: {
-        confidenceLabel: 'High confidence',
-        trendLabel: 'Stable prices',
-        averageFare: 6646,
-      },
-      addOns: [],
-      offers: exactMockFlights,
-    });
+    setIsLoading(true);
+    setTimeout(() => {
+      setTravelResults({
+        searchId: 'exact-flights-search',
+        routeLabel: `${travelSearch.originCode} -> ${travelSearch.destinationCode}`,
+        summary: `Exact flights for ${travelSearch.originCity} to ${travelSearch.destinationCity}`,
+        aiTip: 'Gozy AI pre-selected the best direct flights for you.',
+        priceInsight: {
+          confidenceLabel: 'High confidence',
+          trendLabel: 'Stable prices',
+          averageFare: 6646,
+        },
+        addOns: [],
+        offers: exactMockFlights,
+      });
+      setIsLoading(false);
+    }, 1200);
   }, [setTravelResults, travelSearch]);
 
   const toggleFilter = (filterId: string) => {
@@ -336,7 +339,17 @@ export default function TravelResultsScreen() {
 
         {/* Flight Cards list */}
         <View style={styles.cardsContainer}>
-          {sortedOffers.map((offer, idx) => {
+          {isLoading ? (
+            <View style={{ gap: 16 }}>
+              {[1, 2, 3, 4].map(i => (
+                <View key={i} style={[styles.flightCard, { height: 180, backgroundColor: '#E2E8F0', opacity: 0.6, borderRadius: 12, overflow: 'hidden' }]}>
+                   <View style={{ height: 40, backgroundColor: '#CBD5E1', marginBottom: 16 }} />
+                   <View style={{ height: 20, backgroundColor: '#CBD5E1', width: '60%', marginBottom: 8 }} />
+                   <View style={{ height: 20, backgroundColor: '#CBD5E1', width: '80%' }} />
+                </View>
+              ))}
+            </View>
+          ) : sortedOffers.map((offer, idx) => {
             const isAI2776 = offer.flightNumber === 'AI 2776';
             const isIndiGoPriceLock = offer.tags?.some((t) => t.includes('Lock this price'));
             const showVisaPromo = idx === 1 && scrollY <= 50;

@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View, TextInput, Alert } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { Image } from 'expo-image';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons, Feather } from '@expo/vector-icons';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import { HapticsService } from '@/src/services/secure-storage';
 
 import { ScreenShell } from '@/src/components/screen-shell';
 import { useApp } from '@/src/context/app-context';
@@ -13,12 +15,44 @@ import { spacing } from '@/src/theme/tokens';
 
 const brandColors = {
   myntraPink: '#FF3F6C',
+  lightPink: '#FFF0F3',
   myntraNavy: '#282C3F',
+  grayText: '#7E818C',
   lightGray: '#F5F5F6',
   discountGreen: '#03A685',
   borderLight: '#EAEAEC',
-  softGreen: '#E6F7F4',
+  softGreen: '#E0F3EB'
 };
+
+function AccordionItem({ title, subtitle, icon, isExpanded, onPress, children }: any) {
+  const height = useSharedValue(isExpanded ? 1 : 0);
+  useEffect(() => { height.value = withTiming(isExpanded ? 1 : 0, { duration: 300 }); }, [isExpanded]);
+  const animatedStyle = useAnimatedStyle(() => ({
+    maxHeight: height.value === 0 ? 0 : 600,
+    opacity: height.value,
+    overflow: 'hidden',
+  }));
+
+  return (
+    <View style={[styles.accordionContainer, isExpanded && { borderColor: brandColors.myntraPink, backgroundColor: brandColors.lightPink }]}>
+      <Pressable onPress={() => { HapticsService.trigger('selection'); onPress(); }} style={styles.accordionHeader}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+          <View style={[styles.iconCircle, isExpanded && { backgroundColor: brandColors.myntraPink + '20' }]}>
+            <MaterialCommunityIcons name={icon} size={22} color={isExpanded ? brandColors.myntraPink : "#64748B"} />
+          </View>
+          <View style={{ marginLeft: 16, flex: 1 }}>
+            <Text style={[styles.accordionTitle, isExpanded && { color: brandColors.myntraPink }]}>{title}</Text>
+            <Text style={styles.accordionSub} numberOfLines={1}>{subtitle}</Text>
+          </View>
+        </View>
+        <Feather name={isExpanded ? 'chevron-up' : 'chevron-down'} size={24} color={isExpanded ? brandColors.myntraPink : "#94A3B8"} />
+      </Pressable>
+      <Animated.View style={[animatedStyle, { backgroundColor: brandColors.lightGray }]}>
+        <View style={{ padding: 20 }}>{children}</View>
+      </Animated.View>
+    </View>
+  );
+}
 
 export default function ShoppingCheckoutScreen() {
   const { products, refreshApp } = useApp();
@@ -255,29 +289,61 @@ export default function ShoppingCheckoutScreen() {
         })}
       </View>
 
-      {/* Payment Section */}
       <View style={styles.sectionCard}>
         <Text style={styles.sectionTitle}>Payment Method</Text>
-        {paymentMethods.map((method) => {
-          const active = method.id === commercePaymentMethod;
-          return (
-            <Pressable
-              key={method.id}
-              onPress={() => setCommercePaymentMethod(method.id)}
-              style={[styles.paymentItem, active ? styles.paymentItemActive : null]}
-            >
-              <View style={styles.paymentHeader}>
-                <MaterialCommunityIcons
-                  name={active ? 'radiobox-marked' : 'radiobox-blank'}
-                  size={20}
-                  color={active ? brandColors.myntraPink : brandColors.myntraNavy}
-                />
-                <Text style={styles.paymentLabel}>{method.label}</Text>
-              </View>
-              <Text style={styles.paymentSubtitle}>{method.subtitle}</Text>
-            </Pressable>
-          );
-        })}
+        <AccordionItem
+          title="GozyPay Wallet"
+          subtitle={`Balance: $1,250.00`}
+          icon="wallet-outline"
+          isExpanded={commercePaymentMethod === 'wallet'}
+          onPress={() => setCommercePaymentMethod('wallet')}
+        >
+          <Text style={{ color: brandColors.grayText, fontSize: 13, marginBottom: 12 }}>
+            Instant checkout using your integrated GozyPay balance. No OTP required.
+          </Text>
+          <Pressable style={{ backgroundColor: brandColors.myntraPink, padding: 12, borderRadius: 8, alignItems: 'center' }}>
+            <Text style={{ color: '#FFFFFF', fontWeight: '800' }}>PAY NOW</Text>
+          </Pressable>
+        </AccordionItem>
+
+        <AccordionItem
+          title="Credit & Debit Cards"
+          subtitle="Visa, Mastercard, Amex"
+          icon="credit-card-outline"
+          isExpanded={commercePaymentMethod === 'card'}
+          onPress={() => setCommercePaymentMethod('card')}
+        >
+          <TextInput
+            placeholder="Card Number"
+            style={{ borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 8, padding: 12, marginBottom: 12, backgroundColor: '#FFFFFF' }}
+            keyboardType="number-pad"
+          />
+          <View style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
+            <TextInput
+              placeholder="MM/YY"
+              style={{ flex: 1, borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 8, padding: 12, backgroundColor: '#FFFFFF' }}
+            />
+            <TextInput
+              placeholder="CVV"
+              style={{ flex: 1, borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 8, padding: 12, backgroundColor: '#FFFFFF' }}
+              secureTextEntry
+              keyboardType="number-pad"
+            />
+          </View>
+        </AccordionItem>
+
+        <AccordionItem
+          title="UPI / Quick Pay"
+          subtitle="Google Pay, PhonePe, Paytm"
+          icon="cellphone"
+          isExpanded={commercePaymentMethod === 'upi'}
+          onPress={() => setCommercePaymentMethod('upi')}
+        >
+          <TextInput
+            placeholder="Enter UPI ID (e.g., user@upi)"
+            style={{ borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 8, padding: 12, marginBottom: 12, backgroundColor: '#FFFFFF' }}
+          />
+        </AccordionItem>
       </View>
 
       {/* Price breakdown summary */}
@@ -690,5 +756,38 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800',
     letterSpacing: 0.5,
+  },
+  accordionContainer: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 8,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#EAEAEC',
+    overflow: 'hidden',
+  },
+  accordionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
+  },
+  iconCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#F5F5F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accordionTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#282C3F',
+    marginBottom: 2,
+  },
+  accordionSub: {
+    fontSize: 12,
+    color: '#7E8190',
+    fontWeight: '500',
   },
 });
